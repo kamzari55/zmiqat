@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="night"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zmiqat</title><meta name="theme-color" content="#0d1b2a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0d1b2a;--card:#17283d;--fg:#f1f5f9;--mute:#9fb0c6;--ac:#e0b355;--on:#0d1b2a}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:0 0 5.5rem;line-height:1.5}
+main,header{max-width:640px;margin:auto;padding:.75rem}
+button,input,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid color-mix(in srgb,var(--mute) 35%,transparent);border-radius:.7rem;padding:.55rem .8rem}
+button{cursor:pointer}.sel{background:var(--ac)!important;color:var(--on)!important}
+header{display:flex;justify-content:space-between;align-items:center;gap:.5rem}h1{color:var(--ac);font-size:1.5rem}
+.hero{background:var(--card);border-radius:1.2rem;text-align:center;padding:1rem;margin-bottom:.75rem}
+#count{font-size:3.2rem;font-weight:700;color:var(--ac);font-variant-numeric:tabular-nums;direction:ltr}
+small,.mute,#mname{color:var(--mute)}#dates{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1rem;color:var(--mute)}
+.row{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:.7rem 1rem;background:var(--card);border-radius:.8rem;margin:.35rem 0;align-items:center;font-variant-numeric:tabular-nums}
+.row span{text-align:center}.row.head{background:none;color:var(--mute);padding-block:0}.row.on,tr.on{background:var(--ac);color:var(--on)}
+#extra{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;text-align:center;margin:.75rem 0}#extra div{background:var(--card);border-radius:.8rem;padding:.5rem}#extra small,#extra b{display:block}
+.bar{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;margin:.6rem 0;align-items:center}h2{text-align:center;font-size:1.1rem}h3{margin:1rem 0 .3rem;color:var(--ac)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.72rem;text-align:center;font-variant-numeric:tabular-nums}td,th{padding:.35rem .15rem;border-bottom:1px solid color-mix(in srgb,var(--mute) 25%,transparent);white-space:nowrap}
+#qibla{text-align:center}#qibla svg{width:min(80vw,300px);margin:1rem auto;display:block}#dial{transform-origin:50% 50%;transition:transform .15s}#qdeg{font-size:2.4rem;color:var(--ac);direction:ltr}
+.dhikr{display:block;width:100%;margin:.5rem 0;text-align:center}.dhikr p{font-size:1.25rem;line-height:2.1}.dhikr b{color:var(--ac)}.done{opacity:.4}
+#tasb{width:10rem;height:10rem;border-radius:50%;font-size:2.5rem;background:var(--ac);color:var(--on)}
+label{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin:.5rem 0}label input:not([type=checkbox]),label select{max-width:55%}input[type=number]{width:5rem}input[type=checkbox]{width:1.3rem;height:1.3rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom));z-index:2}nav button{flex:1;border:0;font-size:.8rem;padding:.5rem 0}
+.over{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:5;display:none;overflow:auto;padding:1rem}.over.open{display:block}
+#clist button{display:flex;justify-content:space-between;width:100%;margin:.25rem 0}#q{width:100%}
+#display.open{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh}
+#dclock{font-size:min(9vw,14vh);font-weight:700}#dcount{font-size:min(16vw,22vh);color:var(--ac);font-weight:700;direction:ltr}#dlabel,#dmname{font-size:min(6vw,6vh)}
+#silence{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:7vw}
+#toast{position:fixed;bottom:6rem;left:1rem;right:1rem;background:var(--ac);color:var(--on);padding:.8rem;border-radius:.8rem;text-align:center;z-index:9}
+#wx{background:var(--card);border-radius:1.2rem;padding:.75rem;margin:.75rem 0;text-align:center}.wnow{display:flex;gap:.75rem;align-items:center;justify-content:center}.wico{font-size:2.5rem}.wnow b{font-size:2rem}.wdays{display:grid;grid-template-columns:repeat(5,1fr);margin:.5rem 0}.wdays>div{display:flex;flex-direction:column;font-size:.8rem}
+#qibla svg{border-radius:50%}#turn{font-size:1.4rem;font-weight:700;min-height:2.2rem}#arrow{fill:var(--mute)}.aligned #arrow{fill:#22c55e}.aligned #turn{color:#22c55e}.aligned svg{box-shadow:0 0 2rem #22c55e}
+#themes{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}.sw{display:flex;align-items:center;gap:.4rem;font-size:.8rem}.sw i{width:.9rem;height:.9rem;border-radius:50%}.pick{outline:3px solid var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--ac);outline-offset:2px}
+.tv{font-size:125%!important}.tv main,.tv header{max-width:1200px;padding-left:5%;padding-right:5%}.tv #home:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}.tv #home .hero{grid-column:1}.tv #table{grid-column:2;grid-row:1/span 3}.tv button:focus{outline:5px solid var(--ac);outline-offset:2px}
+@media print{nav,header,.bar,.over{display:none!important}body{background:#fff;color:#000;padding:0}}
+</style></head><body>
+<header><div><h1 dir="ltr" translate="no">Zmiqat</h1><div id="mname"></div></div><div class="bar" style="margin:0;flex-wrap:nowrap"><button id="hgps" aria-label="GPS">🎯</button><button id="cbtn">📍 <span id="cname"></span></button></div></header>
+<main>
+<section id="home"><div class="hero"><div id="clock"></div><div id="label" class="mute"></div><div id="count"></div><div id="dates"></div></div>
+<div id="table"></div><div id="extra"></div><div id="wx"></div><div class="bar"><button id="dbtn">🖥️ <span data-t18="display"></span></button></div><small id="warn"></small></section>
+<section id="month" hidden><h2 id="mtitle"></h2><div class="bar"><button id="prev">→</button><button id="csv" data-t18="csv"></button><button id="print" data-t18="print"></button><button id="nextm">←</button></div><div class="scroll"><table id="mtable"></table></div></section>
+<section id="qibla" hidden><h2 data-t18="qb"></h2><div id="qdeg"></div><div id="turn" aria-live="polite"></div>
+<svg viewBox="0 0 200 200" direction="ltr"><g id="dial"><circle cx="100" cy="100" r="96" fill="var(--card)" stroke="var(--mute)"/><circle cx="100" cy="100" r="90" fill="none" stroke="var(--mute)" stroke-width="6" stroke-dasharray="1 8.425"/><text x="100" y="27" text-anchor="middle" fill="#ef4444" font-weight="700">N</text><text x="178" y="105" text-anchor="middle" fill="var(--mute)">E</text><text x="100" y="183" text-anchor="middle" fill="var(--mute)">S</text><text x="22" y="105" text-anchor="middle" fill="var(--mute)">W</text><g id="sunm"><text x="100" y="42" text-anchor="middle" font-size="14">☀️</text></g><g id="kaaba"><path id="arrow" d="M96 100V58H88L100 40 112 58H104V100Z"/><text x="100" y="36" text-anchor="middle" font-size="20">🕋</text></g><circle cx="100" cy="100" r="6" fill="var(--ac)"/></g><path d="M100 0l6 11h-12z" fill="var(--fg)"/></svg>
+<div id="head" class="mute"></div><p><span data-t18="km"></span>: <b id="qkm"></b></p><div class="bar"><button id="compass" data-t18="compass"></button></div><small id="cmsg"></small><label><span data-t18="decl"></span><input type="number" id="decl" min="-40" max="40" step="0.5"></label><small data-t18="declh"></small><p><small id="sunt"></small></p></section>
+<section id="dhikr" hidden><div class="bar" id="tabs"><button data-t="morning" data-t18="morning"></button><button data-t="evening" data-t18="evening"></button><button data-t="after" data-t18="after"></button></div><div id="dlist"></div>
+<h3 data-t18="tasbih"></h3><div class="bar"><button id="tasb"><span id="tas">0</span></button><button id="tzero" data-t18="zero"></button></div></section>
+<section id="set" hidden><div class="bar"><button id="install">📲 <span data-t18="install"></span></button></div><p id="how" hidden data-t18="howto"></p><h3 data-t18="theme"></h3><div id="themes"></div><div id="custom" hidden><label><span data-t18="cbg"></span><input type="color" id="c_bg"></label><label><span data-t18="ccard"></span><input type="color" id="c_card"></label><label><span data-t18="cac"></span><input type="color" id="c_ac"></label></div><div id="form"></div></section>
+</main>
+<nav><button class="sel" data-v="home">🕌<br><span data-t18="home"></span></button><button data-v="month">📅<br><span data-t18="month"></span></button><button data-v="qibla">🧭<br><span data-t18="qibla"></span></button><button data-v="dhikr">📿<br><span data-t18="dhikr"></span></button><button data-v="set">⚙️<br><span data-t18="set"></span></button></nav>
+<div class="over" id="picker"><div class="bar"><button id="gps">🎯 <span data-t18="gps"></span></button><button id="pclose">✕</button></div><input id="q" type="search"><div id="clist"></div>
+<h3 data-t18="manual"></h3><div class="bar"><input id="mlat" inputmode="decimal" placeholder="Lat 25.20"><input id="mlon" inputmode="decimal" placeholder="Lon 55.27"><input id="mtz" dir="ltr" placeholder="Asia/Dubai"><button id="manual" data-t18="apply"></button></div></div>
+<div class="over" id="display"><div id="dmname"></div><div id="dclock"></div><div id="dlabel"></div><div id="dcount"></div><button id="dexit" data-t18="exit"></button><div id="silence" hidden><div>📵</div><div data-t18="prayer"></div><div data-t18="off"></div></div></div>
+<div id="toast" hidden></div>
+<script>
+"use strict";
+const CITIES = [["AE", "أبوظبي", "Abu Dhabi", 24.453, 54.377, "Asia/Dubai"], ["AE", "دبي", "Dubai", 25.205, 55.271, "Asia/Dubai"], ["AE", "الشارقة", "Sharjah", 25.346, 55.421, "Asia/Dubai"], ["AE", "عجمان", "Ajman", 25.405, 55.513, "Asia/Dubai"], ["AE", "أم القيوين", "Umm Al Quwain", 25.565, 55.555, "Asia/Dubai"], ["AE", "رأس الخيمة", "Ras Al Khaimah", 25.789, 55.943, "Asia/Dubai"], ["AE", "الفجيرة", "Fujairah", 25.129, 56.326, "Asia/Dubai"], ["AE", "العين", "Al Ain", 24.207, 55.745, "Asia/Dubai"], ["AE", "خورفكان", "Khor Fakkan", 25.339, 56.356, "Asia/Dubai"], ["AE", "كلباء", "Kalba", 25.074, 56.355, "Asia/Dubai"], ["AE", "دبا", "Dibba", 25.619, 56.273, "Asia/Dubai"], ["AE", "مدينة زايد", "Madinat Zayed", 23.652, 53.705, "Asia/Dubai"], ["AE", "الرويس", "Ruwais", 24.11, 52.731, "Asia/Dubai"], ["AE", "الذيد", "Al Dhaid", 25.288, 55.881, "Asia/Dubai"], ["AE", "حتا", "Hatta", 24.797, 56.118, "Asia/Dubai"], ["SA", "مكة المكرمة", "Makkah", 21.423, 39.826, "Asia/Riyadh"], ["SA", "المدينة المنورة", "Madinah", 24.467, 39.611, "Asia/Riyadh"], ["SA", "الرياض", "Riyadh", 24.714, 46.675, "Asia/Riyadh"], ["SA", "جدة", "Jeddah", 21.486, 39.193, "Asia/Riyadh"], ["SA", "الدمام", "Dammam", 26.421, 50.089, "Asia/Riyadh"], ["SA", "الطائف", "Taif", 21.27, 40.416, "Asia/Riyadh"], ["SA", "تبوك", "Tabuk", 28.384, 36.566, "Asia/Riyadh"], ["SA", "أبها", "Abha", 18.216, 42.505, "Asia/Riyadh"], ["SA", "بريدة", "Buraydah", 26.326, 43.975, "Asia/Riyadh"], ["SA", "حائل", "Hail", 27.511, 41.721, "Asia/Riyadh"], ["SA", "جازان", "Jazan", 16.889, 42.551, "Asia/Riyadh"], ["SA", "نجران", "Najran", 17.492, 44.128, "Asia/Riyadh"], ["SA", "الأحساء", "Al Ahsa", 25.383, 49.586, "Asia/Riyadh"], ["SA", "ينبع", "Yanbu", 24.089, 38.064, "Asia/Riyadh"], ["OM", "مسقط", "Muscat", 23.588, 58.383, "Asia/Muscat"], ["OM", "صلالة", "Salalah", 17.019, 54.09, "Asia/Muscat"], ["OM", "صحار", "Sohar", 24.347, 56.709, "Asia/Muscat"], ["OM", "نزوى", "Nizwa", 22.933, 57.53, "Asia/Muscat"], ["OM", "صور", "Sur", 22.567, 59.529, "Asia/Muscat"], ["OM", "البريمي", "Al Buraimi", 24.251, 55.793, "Asia/Muscat"], ["OM", "خصب", "Khasab", 26.18, 56.247, "Asia/Muscat"], ["KW", "الكويت", "Kuwait City", 29.376, 47.977, "Asia/Kuwait"], ["KW", "الجهراء", "Al Jahra", 29.337, 47.658, "Asia/Kuwait"], ["QA", "الدوحة", "Doha", 25.285, 51.531, "Asia/Qatar"], ["QA", "الخور", "Al Khor", 25.68, 51.497, "Asia/Qatar"], ["BH", "المنامة", "Manama", 26.228, 50.586, "Asia/Bahrain"], ["YE", "صنعاء", "Sanaa", 15.369, 44.191, "Asia/Aden"], ["YE", "عدن", "Aden", 12.785, 45.019, "Asia/Aden"], ["YE", "تعز", "Taiz", 13.579, 44.021, "Asia/Aden"], ["YE", "المكلا", "Mukalla", 14.542, 49.125, "Asia/Aden"], ["IQ", "بغداد", "Baghdad", 33.315, 44.366, "Asia/Baghdad"], ["IQ", "البصرة", "Basra", 30.508, 47.783, "Asia/Baghdad"], ["IQ", "الموصل", "Mosul", 36.34, 43.13, "Asia/Baghdad"], ["IQ", "أربيل", "Erbil", 36.191, 44.009, "Asia/Baghdad"], ["IQ", "النجف", "Najaf", 32.0, 44.336, "Asia/Baghdad"], ["JO", "عمّان", "Amman", 31.954, 35.911, "Asia/Amman"], ["JO", "إربد", "Irbid", 32.556, 35.85, "Asia/Amman"], ["JO", "العقبة", "Aqaba", 29.532, 35.006, "Asia/Amman"], ["PS", "القدس", "Jerusalem", 31.778, 35.235, "Asia/Hebron"], ["PS", "غزة", "Gaza", 31.502, 34.467, "Asia/Hebron"], ["PS", "الخليل", "Hebron", 31.533, 35.1, "Asia/Hebron"], ["PS", "نابلس", "Nablus", 32.221, 35.254, "Asia/Hebron"], ["LB", "بيروت", "Beirut", 33.894, 35.502, "Asia/Beirut"], ["LB", "طرابلس", "Tripoli Lebanon", 34.437, 35.85, "Asia/Beirut"], ["SY", "دمشق", "Damascus", 33.514, 36.277, "Asia/Damascus"], ["SY", "حلب", "Aleppo", 36.202, 37.134, "Asia/Damascus"], ["SY", "حمص", "Homs", 34.732, 36.714, "Asia/Damascus"], ["EG", "القاهرة", "Cairo", 30.044, 31.236, "Africa/Cairo"], ["EG", "الإسكندرية", "Alexandria", 31.2, 29.919, "Africa/Cairo"], ["EG", "أسوان", "Aswan", 24.089, 32.9, "Africa/Cairo"], ["EG", "الأقصر", "Luxor", 25.687, 32.64, "Africa/Cairo"], ["EG", "المنصورة", "Mansoura", 31.041, 31.381, "Africa/Cairo"], ["EG", "أسيوط", "Asyut", 27.181, 31.184, "Africa/Cairo"], ["SD", "الخرطوم", "Khartoum", 15.501, 32.56, "Africa/Khartoum"], ["SD", "بورتسودان", "Port Sudan", 19.616, 37.216, "Africa/Khartoum"], ["LY", "طرابلس", "Tripoli", 32.887, 13.191, "Africa/Tripoli"], ["LY", "بنغازي", "Benghazi", 32.117, 20.087, "Africa/Tripoli"], ["TN", "تونس", "Tunis", 36.806, 10.181, "Africa/Tunis"], ["TN", "صفاقس", "Sfax", 34.741, 10.76, "Africa/Tunis"], ["DZ", "الجزائر", "Algiers", 36.754, 3.059, "Africa/Algiers"], ["DZ", "وهران", "Oran", 35.697, -0.631, "Africa/Algiers"], ["DZ", "قسنطينة", "Constantine", 36.365, 6.615, "Africa/Algiers"], ["MA", "الرباط", "Rabat", 34.021, -6.842, "Africa/Casablanca"], ["MA", "الدار البيضاء", "Casablanca", 33.573, -7.59, "Africa/Casablanca"], ["MA", "فاس", "Fez", 34.018, -5.008, "Africa/Casablanca"], ["MA", "مراكش", "Marrakesh", 31.63, -7.981, "Africa/Casablanca"], ["MA", "طنجة", "Tangier", 35.76, -5.834, "Africa/Casablanca"], ["MR", "نواكشوط", "Nouakchott", 18.074, -15.958, "Africa/Nouakchott"], ["SO", "مقديشو", "Mogadishu", 2.047, 45.318, "Africa/Mogadishu"], ["DJ", "جيبوتي", "Djibouti", 11.589, 43.145, "Africa/Djibouti"], ["KM", "موروني", "Moroni", -11.704, 43.26, "Indian/Comoro"], ["TR", "إسطنبول", "Istanbul", 41.008, 28.978, "Europe/Istanbul"], ["TR", "أنقرة", "Ankara", 39.934, 32.86, "Europe/Istanbul"], ["TR", "إزمير", "Izmir", 38.424, 27.143, "Europe/Istanbul"], ["TR", "قونيا", "Konya", 37.875, 32.493, "Europe/Istanbul"], ["IR", "طهران", "Tehran", 35.689, 51.389, "Asia/Tehran"], ["IR", "مشهد", "Mashhad", 36.261, 59.617, "Asia/Tehran"], ["IR", "بندر عباس", "Bandar Abbas", 27.183, 56.267, "Asia/Tehran"], ["PK", "كراتشي", "Karachi", 24.861, 67.01, "Asia/Karachi"], ["PK", "لاهور", "Lahore", 31.52, 74.359, "Asia/Karachi"], ["PK", "إسلام آباد", "Islamabad", 33.684, 73.048, "Asia/Karachi"], ["PK", "بيشاور", "Peshawar", 34.015, 71.525, "Asia/Karachi"], ["IN", "نيودلهي", "New Delhi", 28.614, 77.209, "Asia/Kolkata"], ["IN", "مومباي", "Mumbai", 19.076, 72.878, "Asia/Kolkata"], ["IN", "حيدر آباد", "Hyderabad", 17.385, 78.487, "Asia/Kolkata"], ["IN", "كاليكوت", "Kozhikode", 11.259, 75.78, "Asia/Kolkata"], ["IN", "بنغالور", "Bengaluru", 12.972, 77.595, "Asia/Kolkata"], ["BD", "دكا", "Dhaka", 23.81, 90.413, "Asia/Dhaka"], ["BD", "شيتاغونغ", "Chattogram", 22.357, 91.783, "Asia/Dhaka"], ["AF", "كابل", "Kabul", 34.555, 69.208, "Asia/Kabul"], ["ID", "جاكرتا", "Jakarta", -6.209, 106.846, "Asia/Jakarta"], ["ID", "سورابايا", "Surabaya", -7.258, 112.752, "Asia/Jakarta"], ["ID", "ميدان", "Medan", 3.595, 98.672, "Asia/Jakarta"], ["MY", "كوالالمبور", "Kuala Lumpur", 3.139, 101.687, "Asia/Kuala_Lumpur"], ["MY", "جوهر بهرو", "Johor Bahru", 1.493, 103.741, "Asia/Kuala_Lumpur"], ["SG", "سنغافورة", "Singapore", 1.352, 103.82, "Asia/Singapore"], ["CN", "بكين", "Beijing", 39.904, 116.407, "Asia/Shanghai"], ["CN", "شنغهاي", "Shanghai", 31.23, 121.474, "Asia/Shanghai"], ["CN", "غوانزو", "Guangzhou", 23.129, 113.264, "Asia/Shanghai"], ["JP", "طوكيو", "Tokyo", 35.677, 139.65, "Asia/Tokyo"], ["JP", "أوساكا", "Osaka", 34.694, 135.502, "Asia/Tokyo"], ["KR", "سيول", "Seoul", 37.567, 126.978, "Asia/Seoul"], ["TH", "بانكوك", "Bangkok", 13.756, 100.502, "Asia/Bangkok"], ["PH", "مانيلا", "Manila", 14.6, 120.984, "Asia/Manila"], ["UZ", "طشقند", "Tashkent", 41.3, 69.24, "Asia/Tashkent"], ["KZ", "ألماتي", "Almaty", 43.238, 76.946, "Asia/Almaty"], ["AZ", "باكو", "Baku", 40.409, 49.867, "Asia/Baku"], ["RU", "موسكو", "Moscow", 55.756, 37.617, "Europe/Moscow"], ["RU", "قازان", "Kazan", 55.796, 49.106, "Europe/Moscow"], ["BA", "سراييفو", "Sarajevo", 43.856, 18.413, "Europe/Sarajevo"], ["GB", "لندن", "London", 51.507, -0.128, "Europe/London"], ["GB", "مانشستر", "Manchester", 53.481, -2.243, "Europe/London"], ["GB", "برمنغهام", "Birmingham", 52.486, -1.89, "Europe/London"], ["GB", "غلاسكو", "Glasgow", 55.864, -4.252, "Europe/London"], ["FR", "باريس", "Paris", 48.857, 2.352, "Europe/Paris"], ["FR", "مرسيليا", "Marseille", 43.296, 5.37, "Europe/Paris"], ["FR", "ليون", "Lyon", 45.764, 4.836, "Europe/Paris"], ["DE", "برلين", "Berlin", 52.52, 13.405, "Europe/Berlin"], ["DE", "ميونخ", "Munich", 48.135, 11.582, "Europe/Berlin"], ["DE", "فرانكفورت", "Frankfurt", 50.111, 8.682, "Europe/Berlin"], ["DE", "هامبورغ", "Hamburg", 53.551, 9.994, "Europe/Berlin"], ["ES", "مدريد", "Madrid", 40.417, -3.704, "Europe/Madrid"], ["ES", "برشلونة", "Barcelona", 41.385, 2.173, "Europe/Madrid"], ["IT", "روما", "Rome", 41.903, 12.496, "Europe/Rome"], ["IT", "ميلانو", "Milan", 45.464, 9.19, "Europe/Rome"], ["NL", "أمستردام", "Amsterdam", 52.368, 4.904, "Europe/Amsterdam"], ["BE", "بروكسل", "Brussels", 50.85, 4.352, "Europe/Brussels"], ["CH", "جنيف", "Geneva", 46.204, 6.143, "Europe/Zurich"], ["CH", "زيورخ", "Zurich", 47.377, 8.542, "Europe/Zurich"], ["AT", "فيينا", "Vienna", 48.208, 16.374, "Europe/Vienna"], ["SE", "ستوكهولم", "Stockholm", 59.329, 18.069, "Europe/Stockholm"], ["NO", "أوسلو", "Oslo", 59.914, 10.752, "Europe/Oslo"], ["US", "نيويورك", "New York", 40.713, -74.006, "America/New_York"], ["US", "واشنطن", "Washington DC", 38.907, -77.037, "America/New_York"], ["US", "بوسطن", "Boston", 42.36, -71.059, "America/New_York"], ["US", "ميامي", "Miami", 25.762, -80.192, "America/New_York"], ["US", "شيكاغو", "Chicago", 41.878, -87.63, "America/Chicago"], ["US", "هيوستن", "Houston", 29.76, -95.37, "America/Chicago"], ["US", "دالاس", "Dallas", 32.777, -96.797, "America/Chicago"], ["US", "ديترويت", "Detroit", 42.331, -83.046, "America/Detroit"], ["US", "ديربورن", "Dearborn", 42.322, -83.176, "America/Detroit"], ["US", "لوس أنجلوس", "Los Angeles", 34.052, -118.244, "America/Los_Angeles"], ["US", "سان فرانسيسكو", "San Francisco", 37.775, -122.419, "America/Los_Angeles"], ["US", "سياتل", "Seattle", 47.606, -122.332, "America/Los_Angeles"], ["CA", "تورنتو", "Toronto", 43.653, -79.383, "America/Toronto"], ["CA", "أوتاوا", "Ottawa", 45.421, -75.697, "America/Toronto"], ["CA", "مونتريال", "Montreal", 45.502, -73.567, "America/Toronto"], ["CA", "فانكوفر", "Vancouver", 49.283, -123.121, "America/Vancouver"], ["MX", "مكسيكو سيتي", "Mexico City", 19.433, -99.133, "America/Mexico_City"], ["BR", "ساو باولو", "Sao Paulo", -23.551, -46.633, "America/Sao_Paulo"], ["BR", "ريو دي جانيرو", "Rio de Janeiro", -22.907, -43.173, "America/Sao_Paulo"], ["AR", "بوينس آيرس", "Buenos Aires", -34.604, -58.382, "America/Argentina/Buenos_Aires"], ["ZA", "جوهانسبرغ", "Johannesburg", -26.204, 28.047, "Africa/Johannesburg"], ["ZA", "كيب تاون", "Cape Town", -33.925, 18.424, "Africa/Johannesburg"], ["NG", "لاغوس", "Lagos", 6.524, 3.379, "Africa/Lagos"], ["NG", "كانو", "Kano", 12.002, 8.592, "Africa/Lagos"], ["NG", "أبوجا", "Abuja", 9.076, 7.399, "Africa/Lagos"], ["KE", "نيروبي", "Nairobi", -1.292, 36.822, "Africa/Nairobi"], ["KE", "مومباسا", "Mombasa", -4.044, 39.668, "Africa/Nairobi"], ["TZ", "دار السلام", "Dar es Salaam", -6.792, 39.208, "Africa/Dar_es_Salaam"], ["TZ", "زنجبار", "Zanzibar", -6.165, 39.203, "Africa/Dar_es_Salaam"], ["ET", "أديس أبابا", "Addis Ababa", 9.03, 38.74, "Africa/Addis_Ababa"], ["SN", "داكار", "Dakar", 14.716, -17.467, "Africa/Dakar"], ["AU", "سيدني", "Sydney", -33.869, 151.209, "Australia/Sydney"], ["AU", "ملبورن", "Melbourne", -37.814, 144.963, "Australia/Melbourne"], ["AU", "بيرث", "Perth", -31.951, 115.861, "Australia/Perth"], ["NZ", "أوكلاند", "Auckland", -36.849, 174.763, "Pacific/Auckland"]];
+const ZONES = [["AD", "Andorra", 42.5, 1.517, "Europe/Andorra"], ["AE", "Dubai", 25.3, 55.3, "Asia/Dubai"], ["AF", "Kabul", 34.517, 69.2, "Asia/Kabul"], ["AG", "Antigua", 17.05, -61.8, "America/Antigua"], ["AI", "Anguilla", 18.2, -63.067, "America/Anguilla"], ["AL", "Tirane", 41.333, 19.833, "Europe/Tirane"], ["AM", "Yerevan", 40.183, 44.5, "Asia/Yerevan"], ["AO", "Luanda", -8.8, 13.233, "Africa/Luanda"], ["AR", "Buenos Aires", -34.6, -58.45, "America/Argentina/Buenos_Aires"], ["AR", "Cordoba", -31.4, -64.183, "America/Argentina/Cordoba"], ["AR", "Salta", -24.783, -65.417, "America/Argentina/Salta"], ["AR", "Jujuy", -24.183, -65.3, "America/Argentina/Jujuy"], ["AR", "Tucuman", -26.817, -65.217, "America/Argentina/Tucuman"], ["AR", "Catamarca", -28.467, -65.783, "America/Argentina/Catamarca"], ["AR", "La Rioja", -29.433, -66.85, "America/Argentina/La_Rioja"], ["AR", "San Juan", -31.533, -68.517, "America/Argentina/San_Juan"], ["AR", "Mendoza", -32.883, -68.817, "America/Argentina/Mendoza"], ["AR", "San Luis", -33.317, -66.35, "America/Argentina/San_Luis"], ["AR", "Rio Gallegos", -51.633, -69.217, "America/Argentina/Rio_Gallegos"], ["AR", "Ushuaia", -54.8, -68.3, "America/Argentina/Ushuaia"], ["AS", "Pago Pago", -14.267, -170.7, "Pacific/Pago_Pago"], ["AT", "Vienna", 48.217, 16.333, "Europe/Vienna"], ["AU", "Lord Howe", -31.55, 159.083, "Australia/Lord_Howe"], ["AU", "Macquarie", -54.5, 158.95, "Antarctica/Macquarie"], ["AU", "Hobart", -42.883, 147.317, "Australia/Hobart"], ["AU", "Melbourne", -37.817, 144.967, "Australia/Melbourne"], ["AU", "Sydney", -33.867, 151.217, "Australia/Sydney"], ["AU", "Broken Hill", -31.95, 141.45, "Australia/Broken_Hill"], ["AU", "Brisbane", -27.467, 153.033, "Australia/Brisbane"], ["AU", "Lindeman", -20.267, 149.0, "Australia/Lindeman"], ["AU", "Adelaide", -34.917, 138.583, "Australia/Adelaide"], ["AU", "Darwin", -12.467, 130.833, "Australia/Darwin"], ["AU", "Perth", -31.95, 115.85, "Australia/Perth"], ["AU", "Eucla", -31.717, 128.867, "Australia/Eucla"], ["AW", "Aruba", 12.5, -69.967, "America/Aruba"], ["AX", "Mariehamn", 60.1, 19.95, "Europe/Mariehamn"], ["AZ", "Baku", 40.383, 49.85, "Asia/Baku"], ["BA", "Sarajevo", 43.867, 18.417, "Europe/Sarajevo"], ["BB", "Barbados", 13.1, -59.617, "America/Barbados"], ["BD", "Dhaka", 23.717, 90.417, "Asia/Dhaka"], ["BE", "Brussels", 50.833, 4.333, "Europe/Brussels"], ["BF", "Ouagadougou", 12.367, -1.517, "Africa/Ouagadougou"], ["BG", "Sofia", 42.683, 23.317, "Europe/Sofia"], ["BH", "Bahrain", 26.383, 50.583, "Asia/Bahrain"], ["BI", "Bujumbura", -3.383, 29.367, "Africa/Bujumbura"], ["BJ", "Porto-Novo", 6.483, 2.617, "Africa/Porto-Novo"], ["BL", "St Barthelemy", 17.883, -62.85, "America/St_Barthelemy"], ["BM", "Bermuda", 32.283, -64.767, "Atlantic/Bermuda"], ["BN", "Brunei", 4.933, 114.917, "Asia/Brunei"], ["BO", "La Paz", -16.5, -68.15, "America/La_Paz"], ["BQ", "Kralendijk", 12.151, -68.277, "America/Kralendijk"], ["BR", "Noronha", -3.85, -32.417, "America/Noronha"], ["BR", "Belem", -1.45, -48.483, "America/Belem"], ["BR", "Fortaleza", -3.717, -38.5, "America/Fortaleza"], ["BR", "Recife", -8.05, -34.9, "America/Recife"], ["BR", "Araguaina", -7.2, -48.2, "America/Araguaina"], ["BR", "Maceio", -9.667, -35.717, "America/Maceio"], ["BR", "Bahia", -12.983, -38.517, "America/Bahia"], ["BR", "Sao Paulo", -23.533, -46.617, "America/Sao_Paulo"], ["BR", "Campo Grande", -20.45, -54.617, "America/Campo_Grande"], ["BR", "Cuiaba", -15.583, -56.083, "America/Cuiaba"], ["BR", "Santarem", -2.433, -54.867, "America/Santarem"], ["BR", "Porto Velho", -8.767, -63.9, "America/Porto_Velho"], ["BR", "Boa Vista", 2.817, -60.667, "America/Boa_Vista"], ["BR", "Manaus", -3.133, -60.017, "America/Manaus"], ["BR", "Eirunepe", -6.667, -69.867, "America/Eirunepe"], ["BR", "Rio Branco", -9.967, -67.8, "America/Rio_Branco"], ["BS", "Nassau", 25.083, -77.35, "America/Nassau"], ["BT", "Thimphu", 27.467, 89.65, "Asia/Thimphu"], ["BW", "Gaborone", -24.65, 25.917, "Africa/Gaborone"], ["BY", "Minsk", 53.9, 27.567, "Europe/Minsk"], ["BZ", "Belize", 17.5, -88.2, "America/Belize"], ["CA", "St Johns", 47.567, -52.717, "America/St_Johns"], ["CA", "Halifax", 44.65, -63.6, "America/Halifax"], ["CA", "Glace Bay", 46.2, -59.95, "America/Glace_Bay"], ["CA", "Moncton", 46.1, -64.783, "America/Moncton"], ["CA", "Goose Bay", 53.333, -60.417, "America/Goose_Bay"], ["CA", "Blanc-Sablon", 51.417, -57.117, "America/Blanc-Sablon"], ["CA", "Toronto", 43.65, -79.383, "America/Toronto"], ["CA", "Iqaluit", 63.733, -68.467, "America/Iqaluit"], ["CA", "Atikokan", 48.759, -91.622, "America/Atikokan"], ["CA", "Winnipeg", 49.883, -97.15, "America/Winnipeg"], ["CA", "Resolute", 74.696, -94.829, "America/Resolute"], ["CA", "Rankin Inlet", 62.817, -92.083, "America/Rankin_Inlet"], ["CA", "Regina", 50.4, -104.65, "America/Regina"], ["CA", "Swift Current", 50.283, -107.833, "America/Swift_Current"], ["CA", "Edmonton", 53.55, -113.467, "America/Edmonton"], ["CA", "Cambridge Bay", 69.114, -105.053, "America/Cambridge_Bay"], ["CA", "Inuvik", 68.35, -133.717, "America/Inuvik"], ["CA", "Vancouver", 49.267, -123.117, "America/Vancouver"], ["CA", "Creston", 49.1, -116.517, "America/Creston"], ["CA", "Dawson Creek", 55.767, -120.233, "America/Dawson_Creek"], ["CA", "Fort Nelson", 58.8, -122.7, "America/Fort_Nelson"], ["CA", "Whitehorse", 60.717, -135.05, "America/Whitehorse"], ["CA", "Dawson", 64.067, -139.417, "America/Dawson"], ["CC", "Cocos", -12.167, 96.917, "Indian/Cocos"], ["CD", "Kinshasa", -4.3, 15.3, "Africa/Kinshasa"], ["CD", "Lubumbashi", -11.667, 27.467, "Africa/Lubumbashi"], ["CF", "Bangui", 4.367, 18.583, "Africa/Bangui"], ["CG", "Brazzaville", -4.267, 15.283, "Africa/Brazzaville"], ["CH", "Zurich", 47.383, 8.533, "Europe/Zurich"], ["CI", "Abidjan", 5.317, -4.033, "Africa/Abidjan"], ["CK", "Rarotonga", -21.233, -159.767, "Pacific/Rarotonga"], ["CL", "Santiago", -33.45, -70.667, "America/Santiago"], ["CL", "Coyhaique", -45.567, -72.067, "America/Coyhaique"], ["CL", "Punta Arenas", -53.15, -70.917, "America/Punta_Arenas"], ["CL", "Easter", -27.15, -109.433, "Pacific/Easter"], ["CM", "Douala", 4.05, 9.7, "Africa/Douala"], ["CN", "Shanghai", 31.233, 121.467, "Asia/Shanghai"], ["CN", "Urumqi", 43.8, 87.583, "Asia/Urumqi"], ["CO", "Bogota", 4.6, -74.083, "America/Bogota"], ["CR", "Costa Rica", 9.933, -84.083, "America/Costa_Rica"], ["CU", "Havana", 23.133, -82.367, "America/Havana"], ["CV", "Cape Verde", 14.917, -23.517, "Atlantic/Cape_Verde"], ["CW", "Curacao", 12.183, -69.0, "America/Curacao"], ["CX", "Christmas", -10.417, 105.717, "Indian/Christmas"], ["CY", "Nicosia", 35.167, 33.367, "Asia/Nicosia"], ["CY", "Famagusta", 35.117, 33.95, "Asia/Famagusta"], ["CZ", "Prague", 50.083, 14.433, "Europe/Prague"], ["DE", "Berlin", 52.5, 13.367, "Europe/Berlin"], ["DE", "Busingen", 47.7, 8.683, "Europe/Busingen"], ["DJ", "Djibouti", 11.6, 43.15, "Africa/Djibouti"], ["DK", "Copenhagen", 55.667, 12.583, "Europe/Copenhagen"], ["DM", "Dominica", 15.3, -61.4, "America/Dominica"], ["DO", "Santo Domingo", 18.467, -69.9, "America/Santo_Domingo"], ["DZ", "Algiers", 36.783, 3.05, "Africa/Algiers"], ["EC", "Guayaquil", -2.167, -79.833, "America/Guayaquil"], ["EC", "Galapagos", -0.9, -89.6, "Pacific/Galapagos"], ["EE", "Tallinn", 59.417, 24.75, "Europe/Tallinn"], ["EG", "Cairo", 30.05, 31.25, "Africa/Cairo"], ["EH", "El Aaiun", 27.15, -13.2, "Africa/El_Aaiun"], ["ER", "Asmara", 15.333, 38.883, "Africa/Asmara"], ["ES", "Madrid", 40.4, -3.683, "Europe/Madrid"], ["ES", "Ceuta", 35.883, -5.317, "Africa/Ceuta"], ["ES", "Canary", 28.1, -15.4, "Atlantic/Canary"], ["ET", "Addis Ababa", 9.033, 38.7, "Africa/Addis_Ababa"], ["FI", "Helsinki", 60.167, 24.967, "Europe/Helsinki"], ["FJ", "Fiji", -18.133, 178.417, "Pacific/Fiji"], ["FK", "Stanley", -51.7, -57.85, "Atlantic/Stanley"], ["FM", "Chuuk", 7.417, 151.783, "Pacific/Chuuk"], ["FM", "Pohnpei", 6.967, 158.217, "Pacific/Pohnpei"], ["FM", "Kosrae", 5.317, 162.983, "Pacific/Kosrae"], ["FO", "Faroe", 62.017, -6.767, "Atlantic/Faroe"], ["FR", "Paris", 48.867, 2.333, "Europe/Paris"], ["GA", "Libreville", 0.383, 9.45, "Africa/Libreville"], ["GB", "London", 51.508, -0.125, "Europe/London"], ["GD", "Grenada", 12.05, -61.75, "America/Grenada"], ["GE", "Tbilisi", 41.717, 44.817, "Asia/Tbilisi"], ["GF", "Cayenne", 4.933, -52.333, "America/Cayenne"], ["GG", "Guernsey", 49.455, -2.536, "Europe/Guernsey"], ["GH", "Accra", 5.55, -0.217, "Africa/Accra"], ["GI", "Gibraltar", 36.133, -5.35, "Europe/Gibraltar"], ["GL", "Nuuk", 64.183, -51.733, "America/Nuuk"], ["GL", "Danmarkshavn", 76.767, -18.667, "America/Danmarkshavn"], ["GL", "Scoresbysund", 70.483, -21.967, "America/Scoresbysund"], ["GL", "Thule", 76.567, -68.783, "America/Thule"], ["GM", "Banjul", 13.467, -16.65, "Africa/Banjul"], ["GN", "Conakry", 9.517, -13.717, "Africa/Conakry"], ["GP", "Guadeloupe", 16.233, -61.533, "America/Guadeloupe"], ["GQ", "Malabo", 3.75, 8.783, "Africa/Malabo"], ["GR", "Athens", 37.967, 23.717, "Europe/Athens"], ["GS", "South Georgia", -54.267, -36.533, "Atlantic/South_Georgia"], ["GT", "Guatemala", 14.633, -90.517, "America/Guatemala"], ["GU", "Guam", 13.467, 144.75, "Pacific/Guam"], ["GW", "Bissau", 11.85, -15.583, "Africa/Bissau"], ["GY", "Guyana", 6.8, -58.167, "America/Guyana"], ["HK", "Hong Kong", 22.283, 114.15, "Asia/Hong_Kong"], ["HN", "Tegucigalpa", 14.1, -87.217, "America/Tegucigalpa"], ["HR", "Zagreb", 45.8, 15.967, "Europe/Zagreb"], ["HT", "Port-au-Prince", 18.533, -72.333, "America/Port-au-Prince"], ["HU", "Budapest", 47.5, 19.083, "Europe/Budapest"], ["ID", "Jakarta", -6.167, 106.8, "Asia/Jakarta"], ["ID", "Pontianak", -0.033, 109.333, "Asia/Pontianak"], ["ID", "Makassar", -5.117, 119.4, "Asia/Makassar"], ["ID", "Jayapura", -2.533, 140.7, "Asia/Jayapura"], ["IE", "Dublin", 53.333, -6.25, "Europe/Dublin"], ["IL", "Jerusalem", 31.781, 35.224, "Asia/Jerusalem"], ["IM", "Isle of Man", 54.15, -4.467, "Europe/Isle_of_Man"], ["IN", "Kolkata", 22.533, 88.367, "Asia/Kolkata"], ["IO", "Chagos", -7.333, 72.417, "Indian/Chagos"], ["IQ", "Baghdad", 33.35, 44.417, "Asia/Baghdad"], ["IR", "Tehran", 35.667, 51.433, "Asia/Tehran"], ["IS", "Reykjavik", 64.15, -21.85, "Atlantic/Reykjavik"], ["IT", "Rome", 41.9, 12.483, "Europe/Rome"], ["JE", "Jersey", 49.184, -2.107, "Europe/Jersey"], ["JM", "Jamaica", 17.968, -76.793, "America/Jamaica"], ["JO", "Amman", 31.95, 35.933, "Asia/Amman"], ["JP", "Tokyo", 35.654, 139.745, "Asia/Tokyo"], ["KE", "Nairobi", -1.283, 36.817, "Africa/Nairobi"], ["KG", "Bishkek", 42.9, 74.6, "Asia/Bishkek"], ["KH", "Phnom Penh", 11.55, 104.917, "Asia/Phnom_Penh"], ["KI", "Tarawa", 1.417, 173.0, "Pacific/Tarawa"], ["KI", "Kanton", -2.783, -171.717, "Pacific/Kanton"], ["KI", "Kiritimati", 1.867, -157.333, "Pacific/Kiritimati"], ["KM", "Comoro", -11.683, 43.267, "Indian/Comoro"], ["KN", "St Kitts", 17.3, -62.717, "America/St_Kitts"], ["KP", "Pyongyang", 39.017, 125.75, "Asia/Pyongyang"], ["KR", "Seoul", 37.55, 126.967, "Asia/Seoul"], ["KW", "Kuwait", 29.333, 47.983, "Asia/Kuwait"], ["KY", "Cayman", 19.3, -81.383, "America/Cayman"], ["KZ", "Almaty", 43.25, 76.95, "Asia/Almaty"], ["KZ", "Qyzylorda", 44.8, 65.467, "Asia/Qyzylorda"], ["KZ", "Qostanay", 53.2, 63.617, "Asia/Qostanay"], ["KZ", "Aqtobe", 50.283, 57.167, "Asia/Aqtobe"], ["KZ", "Aqtau", 44.517, 50.267, "Asia/Aqtau"], ["KZ", "Atyrau", 47.117, 51.933, "Asia/Atyrau"], ["KZ", "Oral", 51.217, 51.35, "Asia/Oral"], ["LA", "Vientiane", 17.967, 102.6, "Asia/Vientiane"], ["LB", "Beirut", 33.883, 35.5, "Asia/Beirut"], ["LC", "St Lucia", 14.017, -61.0, "America/St_Lucia"], ["LI", "Vaduz", 47.15, 9.517, "Europe/Vaduz"], ["LK", "Colombo", 6.933, 79.85, "Asia/Colombo"], ["LR", "Monrovia", 6.3, -10.783, "Africa/Monrovia"], ["LS", "Maseru", -29.467, 27.5, "Africa/Maseru"], ["LT", "Vilnius", 54.683, 25.317, "Europe/Vilnius"], ["LU", "Luxembourg", 49.6, 6.15, "Europe/Luxembourg"], ["LV", "Riga", 56.95, 24.1, "Europe/Riga"], ["LY", "Tripoli", 32.9, 13.183, "Africa/Tripoli"], ["MA", "Casablanca", 33.65, -7.583, "Africa/Casablanca"], ["MC", "Monaco", 43.7, 7.383, "Europe/Monaco"], ["MD", "Chisinau", 47.0, 28.833, "Europe/Chisinau"], ["ME", "Podgorica", 42.433, 19.267, "Europe/Podgorica"], ["MF", "Marigot", 18.067, -63.083, "America/Marigot"], ["MG", "Antananarivo", -18.917, 47.517, "Indian/Antananarivo"], ["MH", "Majuro", 7.15, 171.2, "Pacific/Majuro"], ["MH", "Kwajalein", 9.083, 167.333, "Pacific/Kwajalein"], ["MK", "Skopje", 41.983, 21.433, "Europe/Skopje"], ["ML", "Bamako", 12.65, -8.0, "Africa/Bamako"], ["MM", "Yangon", 16.783, 96.167, "Asia/Yangon"], ["MN", "Ulaanbaatar", 47.917, 106.883, "Asia/Ulaanbaatar"], ["MN", "Hovd", 48.017, 91.65, "Asia/Hovd"], ["MO", "Macau", 22.197, 113.542, "Asia/Macau"], ["MP", "Saipan", 15.2, 145.75, "Pacific/Saipan"], ["MQ", "Martinique", 14.6, -61.083, "America/Martinique"], ["MR", "Nouakchott", 18.1, -15.95, "Africa/Nouakchott"], ["MS", "Montserrat", 16.717, -62.217, "America/Montserrat"], ["MT", "Malta", 35.9, 14.517, "Europe/Malta"], ["MU", "Mauritius", -20.167, 57.5, "Indian/Mauritius"], ["MV", "Maldives", 4.167, 73.5, "Indian/Maldives"], ["MW", "Blantyre", -15.783, 35.0, "Africa/Blantyre"], ["MX", "Mexico City", 19.4, -99.15, "America/Mexico_City"], ["MX", "Cancun", 21.083, -86.767, "America/Cancun"], ["MX", "Merida", 20.967, -89.617, "America/Merida"], ["MX", "Monterrey", 25.667, -100.317, "America/Monterrey"], ["MX", "Matamoros", 25.833, -97.5, "America/Matamoros"], ["MX", "Chihuahua", 28.633, -106.083, "America/Chihuahua"], ["MX", "Ciudad Juarez", 31.733, -106.483, "America/Ciudad_Juarez"], ["MX", "Ojinaga", 29.567, -104.417, "America/Ojinaga"], ["MX", "Mazatlan", 23.217, -106.417, "America/Mazatlan"], ["MX", "Bahia Banderas", 20.8, -105.25, "America/Bahia_Banderas"], ["MX", "Hermosillo", 29.067, -110.967, "America/Hermosillo"], ["MX", "Tijuana", 32.533, -117.017, "America/Tijuana"], ["MY", "Kuala Lumpur", 3.167, 101.7, "Asia/Kuala_Lumpur"], ["MY", "Kuching", 1.55, 110.333, "Asia/Kuching"], ["MZ", "Maputo", -25.967, 32.583, "Africa/Maputo"], ["NA", "Windhoek", -22.567, 17.1, "Africa/Windhoek"], ["NC", "Noumea", -22.267, 166.45, "Pacific/Noumea"], ["NE", "Niamey", 13.517, 2.117, "Africa/Niamey"], ["NF", "Norfolk", -29.05, 167.967, "Pacific/Norfolk"], ["NG", "Lagos", 6.45, 3.4, "Africa/Lagos"], ["NI", "Managua", 12.15, -86.283, "America/Managua"], ["NL", "Amsterdam", 52.367, 4.9, "Europe/Amsterdam"], ["NO", "Oslo", 59.917, 10.75, "Europe/Oslo"], ["NP", "Kathmandu", 27.717, 85.317, "Asia/Kathmandu"], ["NR", "Nauru", -0.517, 166.917, "Pacific/Nauru"], ["NU", "Niue", -19.017, -169.917, "Pacific/Niue"], ["NZ", "Auckland", -36.867, 174.767, "Pacific/Auckland"], ["NZ", "Chatham", -43.95, -176.55, "Pacific/Chatham"], ["OM", "Muscat", 23.6, 58.583, "Asia/Muscat"], ["PA", "Panama", 8.967, -79.533, "America/Panama"], ["PE", "Lima", -12.05, -77.05, "America/Lima"], ["PF", "Tahiti", -17.533, -149.567, "Pacific/Tahiti"], ["PF", "Marquesas", -9.0, -139.5, "Pacific/Marquesas"], ["PF", "Gambier", -23.133, -134.95, "Pacific/Gambier"], ["PG", "Port Moresby", -9.5, 147.167, "Pacific/Port_Moresby"], ["PG", "Bougainville", -6.217, 155.567, "Pacific/Bougainville"], ["PH", "Manila", 14.587, 120.968, "Asia/Manila"], ["PK", "Karachi", 24.867, 67.05, "Asia/Karachi"], ["PL", "Warsaw", 52.25, 21.0, "Europe/Warsaw"], ["PM", "Miquelon", 47.05, -56.333, "America/Miquelon"], ["PN", "Pitcairn", -25.067, -130.083, "Pacific/Pitcairn"], ["PR", "Puerto Rico", 18.468, -66.106, "America/Puerto_Rico"], ["PS", "Gaza", 31.5, 34.467, "Asia/Gaza"], ["PS", "Hebron", 31.533, 35.095, "Asia/Hebron"], ["PT", "Lisbon", 38.717, -9.133, "Europe/Lisbon"], ["PT", "Madeira", 32.633, -16.9, "Atlantic/Madeira"], ["PT", "Azores", 37.733, -25.667, "Atlantic/Azores"], ["PW", "Palau", 7.333, 134.483, "Pacific/Palau"], ["PY", "Asuncion", -25.267, -57.667, "America/Asuncion"], ["QA", "Qatar", 25.283, 51.533, "Asia/Qatar"], ["RE", "Reunion", -20.867, 55.467, "Indian/Reunion"], ["RO", "Bucharest", 44.433, 26.1, "Europe/Bucharest"], ["RS", "Belgrade", 44.833, 20.5, "Europe/Belgrade"], ["RU", "Kaliningrad", 54.717, 20.5, "Europe/Kaliningrad"], ["RU", "Moscow", 55.756, 37.618, "Europe/Moscow"], ["UA", "Simferopol", 44.95, 34.1, "Europe/Simferopol"], ["RU", "Kirov", 58.6, 49.65, "Europe/Kirov"], ["RU", "Volgograd", 48.733, 44.417, "Europe/Volgograd"], ["RU", "Astrakhan", 46.35, 48.05, "Europe/Astrakhan"], ["RU", "Saratov", 51.567, 46.033, "Europe/Saratov"], ["RU", "Ulyanovsk", 54.333, 48.4, "Europe/Ulyanovsk"], ["RU", "Samara", 53.2, 50.15, "Europe/Samara"], ["RU", "Yekaterinburg", 56.85, 60.6, "Asia/Yekaterinburg"], ["RU", "Omsk", 55.0, 73.4, "Asia/Omsk"], ["RU", "Novosibirsk", 55.033, 82.917, "Asia/Novosibirsk"], ["RU", "Barnaul", 53.367, 83.75, "Asia/Barnaul"], ["RU", "Tomsk", 56.5, 84.967, "Asia/Tomsk"], ["RU", "Novokuznetsk", 53.75, 87.117, "Asia/Novokuznetsk"], ["RU", "Krasnoyarsk", 56.017, 92.833, "Asia/Krasnoyarsk"], ["RU", "Irkutsk", 52.267, 104.333, "Asia/Irkutsk"], ["RU", "Chita", 52.05, 113.467, "Asia/Chita"], ["RU", "Yakutsk", 62.0, 129.667, "Asia/Yakutsk"], ["RU", "Khandyga", 62.656, 135.554, "Asia/Khandyga"], ["RU", "Vladivostok", 43.167, 131.933, "Asia/Vladivostok"], ["RU", "Ust-Nera", 64.56, 143.227, "Asia/Ust-Nera"], ["RU", "Magadan", 59.567, 150.8, "Asia/Magadan"], ["RU", "Sakhalin", 46.967, 142.7, "Asia/Sakhalin"], ["RU", "Srednekolymsk", 67.467, 153.717, "Asia/Srednekolymsk"], ["RU", "Kamchatka", 53.017, 158.65, "Asia/Kamchatka"], ["RU", "Anadyr", 64.75, 177.483, "Asia/Anadyr"], ["RW", "Kigali", -1.95, 30.067, "Africa/Kigali"], ["SA", "Riyadh", 24.633, 46.717, "Asia/Riyadh"], ["SB", "Guadalcanal", -9.533, 160.2, "Pacific/Guadalcanal"], ["SC", "Mahe", -4.667, 55.467, "Indian/Mahe"], ["SD", "Khartoum", 15.6, 32.533, "Africa/Khartoum"], ["SE", "Stockholm", 59.333, 18.05, "Europe/Stockholm"], ["SG", "Singapore", 1.283, 103.85, "Asia/Singapore"], ["SH", "St Helena", -15.917, -5.7, "Atlantic/St_Helena"], ["SI", "Ljubljana", 46.05, 14.517, "Europe/Ljubljana"], ["SJ", "Longyearbyen", 78.0, 16.0, "Arctic/Longyearbyen"], ["SK", "Bratislava", 48.15, 17.117, "Europe/Bratislava"], ["SL", "Freetown", 8.5, -13.25, "Africa/Freetown"], ["SM", "San Marino", 43.917, 12.467, "Europe/San_Marino"], ["SN", "Dakar", 14.667, -17.433, "Africa/Dakar"], ["SO", "Mogadishu", 2.067, 45.367, "Africa/Mogadishu"], ["SR", "Paramaribo", 5.833, -55.167, "America/Paramaribo"], ["SS", "Juba", 4.85, 31.617, "Africa/Juba"], ["ST", "Sao Tome", 0.333, 6.733, "Africa/Sao_Tome"], ["SV", "El Salvador", 13.7, -89.2, "America/El_Salvador"], ["SX", "Lower Princes", 18.051, -63.047, "America/Lower_Princes"], ["SY", "Damascus", 33.5, 36.3, "Asia/Damascus"], ["SZ", "Mbabane", -26.3, 31.1, "Africa/Mbabane"], ["TC", "Grand Turk", 21.467, -71.133, "America/Grand_Turk"], ["TD", "Ndjamena", 12.117, 15.05, "Africa/Ndjamena"], ["TF", "Kerguelen", -49.353, 70.218, "Indian/Kerguelen"], ["TG", "Lome", 6.133, 1.217, "Africa/Lome"], ["TH", "Bangkok", 13.75, 100.517, "Asia/Bangkok"], ["TJ", "Dushanbe", 38.583, 68.8, "Asia/Dushanbe"], ["TK", "Fakaofo", -9.367, -171.233, "Pacific/Fakaofo"], ["TL", "Dili", -8.55, 125.583, "Asia/Dili"], ["TM", "Ashgabat", 37.95, 58.383, "Asia/Ashgabat"], ["TN", "Tunis", 36.8, 10.183, "Africa/Tunis"], ["TO", "Tongatapu", -21.133, -175.2, "Pacific/Tongatapu"], ["TR", "Istanbul", 41.017, 28.967, "Europe/Istanbul"], ["TT", "Port of Spain", 10.65, -61.517, "America/Port_of_Spain"], ["TV", "Funafuti", -8.517, 179.217, "Pacific/Funafuti"], ["TW", "Taipei", 25.05, 121.5, "Asia/Taipei"], ["TZ", "Dar es Salaam", -6.8, 39.283, "Africa/Dar_es_Salaam"], ["UA", "Kyiv", 50.433, 30.517, "Europe/Kyiv"], ["UG", "Kampala", 0.317, 32.417, "Africa/Kampala"], ["UM", "Midway", 28.217, -177.367, "Pacific/Midway"], ["UM", "Wake", 19.283, 166.617, "Pacific/Wake"], ["US", "New York", 40.714, -74.006, "America/New_York"], ["US", "Detroit", 42.331, -83.046, "America/Detroit"], ["US", "Louisville", 38.254, -85.759, "America/Kentucky/Louisville"], ["US", "Monticello", 36.83, -84.849, "America/Kentucky/Monticello"], ["US", "Indianapolis", 39.768, -86.158, "America/Indiana/Indianapolis"], ["US", "Vincennes", 38.677, -87.529, "America/Indiana/Vincennes"], ["US", "Winamac", 41.051, -86.603, "America/Indiana/Winamac"], ["US", "Marengo", 38.376, -86.345, "America/Indiana/Marengo"], ["US", "Petersburg", 38.492, -87.279, "America/Indiana/Petersburg"], ["US", "Vevay", 38.748, -85.067, "America/Indiana/Vevay"], ["US", "Chicago", 41.85, -87.65, "America/Chicago"], ["US", "Tell City", 37.953, -86.761, "America/Indiana/Tell_City"], ["US", "Knox", 41.296, -86.625, "America/Indiana/Knox"], ["US", "Menominee", 45.108, -87.614, "America/Menominee"], ["US", "Center", 47.116, -101.299, "America/North_Dakota/Center"], ["US", "New Salem", 46.845, -101.411, "America/North_Dakota/New_Salem"], ["US", "Beulah", 47.264, -101.778, "America/North_Dakota/Beulah"], ["US", "Denver", 39.739, -104.984, "America/Denver"], ["US", "Boise", 43.614, -116.203, "America/Boise"], ["US", "Phoenix", 33.448, -112.073, "America/Phoenix"], ["US", "Los Angeles", 34.052, -118.243, "America/Los_Angeles"], ["US", "Anchorage", 61.218, -149.9, "America/Anchorage"], ["US", "Juneau", 58.302, -134.42, "America/Juneau"], ["US", "Sitka", 57.176, -135.302, "America/Sitka"], ["US", "Metlakatla", 55.127, -131.576, "America/Metlakatla"], ["US", "Yakutat", 59.547, -139.727, "America/Yakutat"], ["US", "Nome", 64.501, -165.406, "America/Nome"], ["US", "Adak", 51.88, -176.658, "America/Adak"], ["US", "Honolulu", 21.307, -157.858, "Pacific/Honolulu"], ["UY", "Montevideo", -34.909, -56.213, "America/Montevideo"], ["UZ", "Samarkand", 39.667, 66.8, "Asia/Samarkand"], ["UZ", "Tashkent", 41.333, 69.3, "Asia/Tashkent"], ["VA", "Vatican", 41.902, 12.453, "Europe/Vatican"], ["VC", "St Vincent", 13.15, -61.233, "America/St_Vincent"], ["VE", "Caracas", 10.5, -66.933, "America/Caracas"], ["VG", "Tortola", 18.45, -64.617, "America/Tortola"], ["VI", "St Thomas", 18.35, -64.933, "America/St_Thomas"], ["VN", "Ho Chi Minh", 10.75, 106.667, "Asia/Ho_Chi_Minh"], ["VU", "Efate", -17.667, 168.417, "Pacific/Efate"], ["WF", "Wallis", -13.3, -176.167, "Pacific/Wallis"], ["WS", "Apia", -13.833, -171.733, "Pacific/Apia"], ["YE", "Aden", 12.75, 45.2, "Asia/Aden"], ["YT", "Mayotte", -12.783, 45.233, "Indian/Mayotte"], ["ZA", "Johannesburg", -26.25, 28.0, "Africa/Johannesburg"], ["ZM", "Lusaka", -15.417, 28.283, "Africa/Lusaka"], ["ZW", "Harare", -17.833, 31.05, "Africa/Harare"]];
+const R = Math.PI / 180, sin = d => Math.sin(d * R), cos = d => Math.cos(d * R), tan = d => Math.tan(d * R), asin = x => Math.asin(x) / R, acos = x => Math.acos(x) / R, atan2 = (y, x) => Math.atan2(y, x) / R, fix = (a, b) => ((a % b) + b) % b;
+// f=Fajr angle, i=Isha angle or im=minutes after Maghrib, m=Maghrib angle, adj=minute offsets
+const METHODS = {
+    UAE: { n: 'الإمارات (تقريبي)', e: 'UAE (approx.)', f: 18.2, i: 18.2, adj: { sunrise: -3, dhuhr: 3, asr: 3, maghrib: 3 } },
+    MAKKAH: { n: 'أم القرى', e: 'Umm al-Qura', f: 18.5, im: 90, ram: 120 },
+    MWL: { n: 'رابطة العالم الإسلامي', e: 'Muslim World League', f: 18, i: 17 },
+    EGYPT: { n: 'الهيئة المصرية للمساحة', e: 'Egypt', f: 19.5, i: 17.5 },
+    KARACHI: { n: 'جامعة العلوم بكراتشي', e: 'Karachi', f: 18, i: 18 },
+    ISNA: { n: 'أمريكا الشمالية ISNA', e: 'ISNA', f: 15, i: 15 },
+    KUWAIT: { n: 'الكويت', e: 'Kuwait', f: 18, i: 17.5 },
+    QATAR: { n: 'قطر', e: 'Qatar', f: 18, im: 90 },
+    SINGAPORE: { n: 'سنغافورة / ماليزيا', e: 'Singapore', f: 20, i: 18 },
+    TURKEY: { n: 'تركيا (تقريبي)', e: 'Turkey (approx.)', f: 18, i: 17, adj: { sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7 } },
+    MOROCCO: { n: 'المغرب (تقريبي)', e: 'Morocco (approx.)', f: 19, i: 17, adj: { sunrise: -3, dhuhr: 5, maghrib: 5 } },
+    TEHRAN: { n: 'طهران', e: 'Tehran', f: 17.7, i: 14, m: 4.5 },
+    JAFARI: { n: 'الجعفري', e: 'Jafari', f: 16, i: 14, m: 4 }
+};
+const CC_METHOD = { AE: 'UAE', SA: 'MAKKAH', YE: 'MAKKAH', OM: 'MWL', BH: 'MAKKAH', KW: 'KUWAIT', QA: 'QATAR', EG: 'EGYPT', SD: 'EGYPT', LY: 'EGYPT', SY: 'EGYPT', LB: 'EGYPT', PK: 'KARACHI', IN: 'KARACHI', BD: 'KARACHI', AF: 'KARACHI', US: 'ISNA', CA: 'ISNA', SG: 'SINGAPORE', MY: 'SINGAPORE', ID: 'SINGAPORE', TR: 'TURKEY', MA: 'MOROCCO', IR: 'TEHRAN' };
+function sun(jd) {
+    const D = jd - 2451545, g = fix(357.529 + .98560028 * D, 360), q = fix(280.459 + .98564736 * D, 360), L = fix(q + 1.915 * sin(g) + .020 * sin(2 * g), 360), e = 23.439 - 36e-8 * D, ra = fix(atan2(cos(e) * sin(L), cos(L)) / 15, 24);
+    return { dec: asin(sin(e) * sin(L)), eqt: q / 15 - ra - 24 * Math.round((q / 15 - ra) / 24) };
+}
+// returns epoch ms for each event of the civil date y-m-d at lat/lon
+function compute(y, m, d, lat, lon, o) {
+    const M = METHODS[o.method], base = Date.UTC(y, m - 1, d), jd0 = base / 864e5 + 2440587.5 - lon / 360;
+    const calcLat = l => {
+        const noon = t => fix(12 - sun(jd0 + t / 24).eqt, 24);
+        const at = (angle, t, dir) => {
+            const dec = sun(jd0 + t / 24).dec, x = (-sin(angle) - sin(dec) * sin(l)) / (cos(dec) * cos(l));
+            return Math.abs(x) > 1 ? NaN : noon(t) + dir * acos(x) / 15;
+        };
+        const solve = (angle, guess, dir) => { let t = guess; for (let k = 0; k < 2; k++) {
+            const v = at(angle, t, dir);
+            if (isNaN(v))
+                return NaN;
+            t = v;
+        } return t; };
+        const asr = () => { let t = 15; for (let k = 0; k < 2; k++) {
+            const dec = sun(jd0 + t / 24).dec;
+            t = at(-Math.atan(1 / (o.asr + tan(Math.abs(l - dec)))) / R, t, 1);
+        } return t; };
+        return { fajr: solve(M.f, 5, -1), sunrise: solve(.833, 6, -1), dhuhr: noon(noon(12)), asr: asr(), sunset: solve(.833, 18, 1),
+            maghrib: solve(M.m || .833, 18, 1), isha: M.i ? solve(M.i, 19, 1) : NaN };
+    };
+    let t = calcLat(lat), polar = false;
+    if (isNaN(t.sunrise) || isNaN(t.sunset)) {
+        t = calcLat(Math.sign(lat) * 48.5);
+        polar = true;
+    }
+    const night = 24 - (t.sunset - t.sunrise);
+    const part = a => o.high === 'middle' ? night / 2 : o.high === 'seventh' ? night / 7 : night * a / 60;
+    let high = polar;
+    const pf = part(M.f);
+    if (isNaN(t.fajr) || t.sunrise - t.fajr > pf) {
+        t.fajr = t.sunrise - pf;
+        high = true;
+    }
+    if (M.i) {
+        const pi = part(M.i);
+        if (isNaN(t.isha) || t.isha - t.sunset > pi) {
+            t.isha = t.sunset + pi;
+            high = true;
+        }
+    }
+    else
+        t.isha = t.maghrib + ((o.ramadan && M.ram) || M.im) / 60;
+    const out = {};
+    for (const k in t)
+        out[k] = Math.round((base + (t[k] - lon / 15) * 36e5 + (((M.adj || {})[k] || 0) + ((o.off || {})[k] || 0)) * 6e4) / 6e4) * 6e4;
+    out.high = high;
+    return out;
+}
+function qibla(lat, lon) {
+    const kl = 21.4225, ko = 39.8262, dl = ko - lon;
+    return fix(atan2(sin(dl), cos(lat) * tan(kl) - sin(lat) * cos(dl)), 360);
+}
+function distKm(lat, lon) { const kl = 21.4225, ko = 39.8262; return 12742 * Math.asin(Math.sqrt(sin((kl - lat) / 2) ** 2 + cos(lat) * cos(kl) * sin((ko - lon) / 2) ** 2)); }
+if (typeof module !== 'undefined')
+    module.exports = { compute, qibla, distKm, METHODS };
+function sunAz(ms, lat, lon) {
+    const jd = ms / 864e5 + 2440587.5, s = sun(jd), ut = fix(ms / 36e5, 24), H = 15 * (ut + lon / 15 + s.eqt - 12);
+    return { az: fix(atan2(sin(H), cos(H) * sin(lat) - tan(s.dec) * cos(lat)) + 180, 360), alt: asin(sin(lat) * sin(s.dec) + cos(lat) * cos(s.dec) * cos(H)) };
+}
+if (typeof module !== 'undefined')
+    module.exports.sunAz = sunAz;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = { get(k) { try {
+        return JSON.parse(localStorage.getItem(k));
+    }
+    catch (_a) {
+        return null;
+    } }, set(k, v) { try {
+        localStorage.setItem(k, JSON.stringify(v));
+    }
+    catch (_a) { } } };
+const DEF = { lang: 'ar', theme: 'night', loc: null, method: 'UAE', auto: true, asr: 1, high: 'angle', h24: false, hijri: 0, mosque: '', off: {},
+    decl: 0, custom: { bg: '#101522', card: '#1c2437', ac: '#f0b44c' }, iq: { fajr: 25, dhuhr: 15, asr: 15, maghrib: 5, isha: 15 }, sound: false, font: 100, tasbih: 0, silence: 10 };
+let S = Object.assign({}, DEF, store.get('miqat') || {});
+const save = () => store.set('miqat', S);
+const T = {
+    ar: { app: 'Zmiqat', home: 'اليوم', month: 'الشهر', qibla: 'القبلة', dhikr: 'الأذكار', set: 'الإعدادات', fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumuah: 'الجمعة',
+        adhan: 'الأذان', iqama: 'الإقامة', next: 'الأذان القادم', toIq: 'باقي على الإقامة', imsak: 'الإمساك', duha: 'الضحى', midnight: 'منتصف الليل', third: 'الثلث الأخير', city: 'تغيير المدينة', search: 'ابحث عن مدينة أو دولة', gps: 'موقعي الحالي',
+        manual: 'إحداثيات يدوية', lat: 'خط العرض', lon: 'خط الطول', tz: 'المنطقة الزمنية', apply: 'اعتماد', display: 'وضع الشاشة', csv: 'تنزيل CSV', print: 'طباعة', day: 'اليوم', hijri: 'الهجري',
+        qb: 'اتجاه القبلة من الشمال الحقيقي', km: 'المسافة إلى مكة (كم)', compass: 'تشغيل البوصلة', nocomp: 'البوصلة غير متاحة على هذا الجهاز، استخدم الزاوية أعلاه.',
+        method: 'طريقة الحساب', auto: 'اختيار الطريقة حسب الدولة', asrm: 'مذهب العصر', std: 'الجمهور', hanafi: 'الحنفي', high: 'خطوط العرض العالية', angle: 'حسب الزاوية', seventh: 'سُبع الليل', middle: 'منتصف الليل',
+        h24: 'صيغة 24 ساعة', hadj: 'تعديل التاريخ الهجري (أيام)', mosque: 'اسم المسجد', theme: 'المظهر', font: 'حجم الخط', sound: 'تنبيه صوتي وإشعار عند الأذان', silence: 'مدة شاشة إغلاق الهاتف (دقيقة)', iqm: 'دقائق الإقامة', offm: 'تعديل الأوقات (دقائق)', reset: 'استعادة الافتراضي',
+        verify: 'الأوقات محسوبة فلكياً. طابقها مع التقويم الرسمي في بلدك قبل الاعتماد عليها.', hl: 'طُبّق تقدير خطوط العرض العالية على هذا اليوم.', off: 'يُرجى إغلاق الهاتف', prayer: 'أقيمت الصلاة', exit: 'خروج', morning: 'أذكار الصباح', evening: 'أذكار المساء', after: 'بعد الصلاة', tasbih: 'المسبحة', zero: 'تصفير', today: 'أوقات', nogps: 'تعذر تحديد الموقع. اختر مدينة من القائمة.', now: 'حان وقت صلاة', ok: '✔ أنت متجه إلى القبلة', right: 'أدر الجهاز يميناً', left: 'أدر الجهاز يساراً', dev: 'اتجاه الجهاز', calib: 'حرّك الجهاز على شكل 8 للمعايرة', flat: 'ضع الجهاز مستوياً وبعيداً عن المعادن والمغناطيس، ثم أدره حتى يضيء السهم بالأخضر.', decl: 'تصحيح الانحراف المغناطيسي (درجة، الشرق موجب)', declh: 'بوصلة الجهاز تقيس الشمال المغناطيسي. في دول الخليج التصحيح نحو +2 إلى +4، وقد يكبر كثيراً في مناطق أخرى.', sunchk: 'للتحقق بالشمس: القبلة على بعد', sunr: 'يمين الشمس', sunl: 'يسار الشمس', sunw: 'لا تنظر إلى الشمس مباشرة.', weather: 'الطقس', nowx: 'الطقس غير متاح حالياً (يحتاج إلى اتصال بالإنترنت).', feels: 'المحسوسة', hum: 'الرطوبة', wind: 'الرياح', kmh: 'كم/س', tauto: 'تلقائي (ليل/نهار)', tcustom: 'مخصص', cbg: 'الخلفية', ccard: 'البطاقات', cac: 'اللون المميز', install: 'تثبيت التطبيق', installed: 'تم تثبيت التطبيق', howto: 'أندرويد والحاسوب: من قائمة المتصفح اختر «تثبيت التطبيق». آيفون وآيباد: في Safari اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». التلفزيون: راجع ملف التعليمات المرفق.', locating: 'جارٍ تحديد الموقع…', denied: 'لم يُسمح بالوصول إلى الموقع. فعّله من إعدادات المتصفح.' },
+    en: { app: 'Zmiqat', home: 'Today', month: 'Month', qibla: 'Qibla', dhikr: 'Adhkar', set: 'Settings', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumuah: 'Jumuah',
+        adhan: 'Adhan', iqama: 'Iqama', next: 'Next adhan', toIq: 'Iqama in', imsak: 'Imsak', duha: 'Duha', midnight: 'Midnight', third: 'Last third', city: 'Change city', search: 'Search city or country', gps: 'My location',
+        manual: 'Manual coordinates', lat: 'Latitude', lon: 'Longitude', tz: 'Time zone', apply: 'Apply', display: 'Display mode', csv: 'Download CSV', print: 'Print', day: 'Day', hijri: 'Hijri',
+        qb: 'Qibla bearing from true north', km: 'Distance to Makkah (km)', compass: 'Start compass', nocomp: 'Compass unavailable on this device; use the bearing above.',
+        method: 'Calculation method', auto: 'Pick method by country', asrm: 'Asr juristic method', std: 'Standard', hanafi: 'Hanafi', high: 'High latitudes', angle: 'Angle based', seventh: 'One seventh', middle: 'Middle of night',
+        h24: '24-hour clock', hadj: 'Hijri adjustment (days)', mosque: 'Mosque name', theme: 'Theme', font: 'Text size', sound: 'Sound and notification at adhan', silence: 'Silence screen duration (min)', iqm: 'Iqama minutes', offm: 'Time offsets (minutes)', reset: 'Restore defaults',
+        verify: 'Times are astronomically calculated. Check them against your official local calendar.', hl: 'High-latitude estimate applied today.', off: 'Please silence your phone', prayer: 'Prayer has started', exit: 'Exit', morning: 'Morning', evening: 'Evening', after: 'After prayer', tasbih: 'Tasbih', zero: 'Reset', today: 'Times', nogps: 'Location unavailable. Pick a city from the list.', now: 'Time for', ok: '✔ You are facing the qibla', right: 'Turn right', left: 'Turn left', dev: 'Device heading', calib: 'Move the device in a figure 8 to calibrate', flat: 'Hold the device flat, away from metal and magnets, then turn until the arrow turns green.', decl: 'Magnetic declination correction (degrees, east positive)', declh: 'Device compasses read magnetic north. In the Gulf the correction is about +2 to +4; elsewhere it can be much larger.', sunchk: 'Sun check: the qibla is', sunr: 'right of the sun', sunl: 'left of the sun', sunw: 'Never look directly at the sun.', weather: 'Weather', nowx: 'Weather unavailable (internet required).', feels: 'Feels', hum: 'Humidity', wind: 'Wind', kmh: 'km/h', tauto: 'Auto day/night', tcustom: 'Custom', cbg: 'Background', ccard: 'Cards', cac: 'Accent', install: 'Install app', installed: 'App installed', howto: 'Android and desktop: browser menu, then Install app. iPhone and iPad: in Safari tap Share, then Add to Home Screen. TV: see the attached instructions.', locating: 'Locating…', denied: 'Location permission denied. Enable it in browser settings.' }
+};
+const t = k => T[S.lang][k] || k, ar = () => S.lang === 'ar';
+const LOC = () => ar() ? 'ar-AE-u-nu-latn' : 'en-GB';
+const region = cc => { try {
+    return new Intl.DisplayNames([S.lang], { type: 'region' }).of(cc);
+}
+catch (_a) {
+    return cc;
+} };
+const norm = s => s.toLowerCase().replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+const ALL = [...CITIES.map(c => ({ cc: c[0], ar: c[1], en: c[2], lat: c[3], lon: c[4], tz: c[5] }))];
+ZONES.forEach(z => { if (!ALL.some(c => c.cc === z[0] && Math.abs(c.lat - z[2]) < .3 && Math.abs(c.lon - z[3]) < .3))
+    ALL.push({ cc: z[0], ar: z[1], en: z[1], lat: z[2], lon: z[3], tz: z[4] }); });
+if (!S.loc)
+    S.loc = ALL.find(c => c.en === 'Dubai');
+const cname = () => ar() ? S.loc.ar : S.loc.en;
+const ymd = ms => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: S.loc.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms).split('-').map(Number); return p; };
+const fmt = ms => new Intl.DateTimeFormat(LOC(), { timeZone: S.loc.tz, hour: 'numeric', minute: '2-digit', hourCycle: S.h24 ? 'h23' : 'h12' }).format(ms);
+const hparts = ms => { const o = {}; new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(ms).forEach(p => o[p.type] = parseInt(p.value)); return o; };
+const hstr = ms => new Intl.DateTimeFormat((ar() ? 'ar-SA' : 'en') + '-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(ms);
+function day(y, m, d) {
+    const noon = Date.UTC(y, m - 1, d, 12), h = noon + S.hijri * 864e5, ramadan = hparts(h).month === 9;
+    const x = compute(y, m, d, S.loc.lat, S.loc.lon, { method: S.method, asr: S.asr, high: S.high, off: S.off, ramadan });
+    x.noon = noon;
+    x.h = h;
+    x.ramadan = ramadan;
+    x.fri = new Date(noon).getUTCDay() === 5;
+    return x;
+}
+const shift = ([y, m, d], n) => { const x = new Date(Date.UTC(y, m - 1, d + n)); return [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()]; };
+const PR = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const pname = (k, x) => k === 'dhuhr' && x.fri ? t('jumuah') : t(k);
+const dur = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':'); };
+let minute = 0, cur = '', today, view = 'home', lastTick = Date.now();
+function status(now) {
+    const d = ymd(now), evs = [];
+    [-1, 0, 1].forEach(n => { const x = day(...shift(d, n)); PR.forEach(k => evs.push({ k, x, at: x[k], iq: x[k] + S.iq[k] * 6e4 })); });
+    return { d, next: evs.find(e => e.at > now), wait: evs.find(e => e.at <= now && e.iq > now), after: evs.find(e => e.iq <= now && now < e.iq + S.silence * 6e4) };
+}
+function renderHome() {
+    const now = Date.now(), d = ymd(now), x = today = day(...d), nx = day(...shift(d, 1));
+    const night = nx.fajr - x.sunset;
+    $('#dates').innerHTML = `<span>${new Intl.DateTimeFormat(LOC(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(x.noon)}</span><span>${hstr(x.h)}</span>`;
+    $('#table').innerHTML = `<div class="row head"><span></span><span>${t('adhan')}</span><span>${t('iqama')}</span></div>` +
+        ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(k => `<div class="row" data-k="${k}"><b>${pname(k, x)}</b><span>${fmt(x[k])}</span><span>${k === 'sunrise' ? '—' : fmt(x[k] + S.iq[k] * 6e4)}</span></div>`).join('');
+    $('#extra').innerHTML = [['imsak', x.fajr - 10 * 6e4], ['duha', x.sunrise + 15 * 6e4], ['midnight', x.sunset + night / 2], ['third', x.sunset + night * 2 / 3]].map(([k, v]) => `<div><small>${t(k)}</small><b>${fmt(v)}</b></div>`).join('');
+    $('#warn').textContent = (x.high ? t('hl') + ' ' : '') + t('verify');
+}
+function tick() {
+    const now = Date.now(), s = status(now);
+    const key = s.d.join('-');
+    if (key !== cur) {
+        cur = key;
+        renderAll();
+    }
+    const w = s.wait, n = s.next, label = w ? `${t('toIq')} ${pname(w.k, w.x)}` : `${t('next')}: ${pname(n.k, n.x)}`, left = dur(w ? w.iq - now : n.at - now);
+    $('#label').textContent = $('#dlabel').textContent = label;
+    $('#count').textContent = $('#dcount').textContent = left;
+    $('#clock').textContent = $('#dclock').textContent = new Intl.DateTimeFormat(LOC(), { timeZone: S.loc.tz, hour: 'numeric', minute: '2-digit', second: '2-digit', hourCycle: S.h24 ? 'h23' : 'h12' }).format(now);
+    $$('.row[data-k]').forEach(r => r.classList.toggle('on', r.dataset.k === (w ? w.k : n.k)));
+    const sil = $('#silence');
+    sil.hidden = !(s.after && $('#display').classList.contains('open'));
+    if (Math.floor(now / 6e4) !== minute) {
+        minute = Math.floor(now / 6e4);
+        sunInfo();
+        applyTheme();
+        weather();
+    }
+    const hit = PR.find(k => today && today[k] > lastTick && today[k] <= now);
+    lastTick = now;
+    if (hit && S.sound) {
+        beep();
+        notify(`${t('now')} ${pname(hit, today)}`);
+    }
+}
+function notify(m) { if (!window.Notification || Notification.permission !== 'granted')
+    return; try {
+    new Notification(m, { body: cname() });
+}
+catch (_a) {
+    navigator.serviceWorker && navigator.serviceWorker.ready.then(r => r.showNotification(m, { body: cname() }));
+} }
+let actx;
+function beep() { try {
+    actx = actx || new AudioContext();
+    actx.resume();
+    [0, .7, 1.4].forEach((d, i) => { const o = actx.createOscillator(), g = actx.createGain(), a = actx.currentTime + d; o.frequency.value = [523, 659, 784][i]; g.gain.setValueAtTime(.25, a); g.gain.exponentialRampToValueAtTime(.001, a + .65); o.connect(g).connect(actx.destination); o.start(a); o.stop(a + .65); });
+}
+catch (_a) { } }
+let mon;
+function monthRows() { const [y, m] = mon, n = new Date(Date.UTC(y, m, 0)).getUTCDate(); return Array.from({ length: n }, (_, i) => { const x = day(y, m, i + 1); return { d: i + 1, h: hparts(x.h), x }; }); }
+const COLS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+function renderMonth() {
+    if (!mon)
+        mon = ymd(Date.now()).slice(0, 2);
+    const td = ymd(Date.now());
+    $('#mtitle').textContent = new Intl.DateTimeFormat(LOC(), { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(Date.UTC(mon[0], mon[1] - 1, 15)) + ' — ' + cname();
+    $('#mtable').innerHTML = `<tr><th>${t('day')}</th><th>${t('hijri')}</th>${COLS.map(k => `<th>${t(k)}</th>`).join('')}</tr>` + monthRows().map(r => `<tr class="${mon[0] === td[0] && mon[1] === td[1] && r.d === td[2] ? 'on' : ''}"><td>${r.d}</td><td>${r.h.day}/${r.h.month}</td>${COLS.map(k => `<td>${fmt(r.x[k]).replace(/\s?[صمap]\.?m?\.?$/i, '')}</td>`).join('')}</tr>`).join('');
+}
+function csv() {
+    const rows = [[t('day'), t('hijri'), ...COLS.map(t)], ...monthRows().map(r => [`${mon[0]}-${mon[1]}-${r.d}`, `${r.h.day}/${r.h.month}/${r.h.year}`, ...COLS.map(k => fmt(r.x[k]))])];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }));
+    a.download = `prayer-${S.loc.en}-${mon[0]}-${mon[1]}.csv`;
+    a.click();
+}
+function renderQibla() { const q = qibla(S.loc.lat, S.loc.lon); $('#qdeg').textContent = q.toFixed(1) + '°'; $('#kaaba').setAttribute('transform', `rotate(${q} 100 100)`); $('#qkm').textContent = Math.round(distKm(S.loc.lat, S.loc.lon)).toLocaleString('en'); $('#decl').value = S.decl; sunInfo(); drawCompass(); }
+const DH = {
+    morning: [['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ', 1]],
+    evening: [['أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ', 1], ['أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', 3]],
+    after: [['أَسْتَغْفِرُ اللَّهَ', 3], ['اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ', 1], ['سُبْحَانَ اللَّهِ', 33], ['الْحَمْدُ لِلَّهِ', 33], ['اللَّهُ أَكْبَرُ', 33], ['لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', 1]]
+};
+const COMMON = [['اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ', 1], ['بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ', 3], ['رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا', 3], ['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 100]];
+let tab = 'morning';
+function renderDhikr() {
+    $$('#tabs button').forEach(b => b.classList.toggle('sel', b.dataset.t === tab));
+    const list = tab === 'after' ? DH.after : [...DH[tab], ...COMMON];
+    $('#dlist').innerHTML = list.map(([s, n]) => `<button class="dhikr" data-n="${n}" dir="rtl" lang="ar"><p>${s}</p><b>${n}</b></button>`).join('');
+    $('#tas').textContent = S.tasbih;
+}
+const EN_REG = (cc, l) => { try {
+    return new Intl.DisplayNames([l], { type: 'region' }).of(cc);
+}
+catch (_a) {
+    return '';
+} };
+function renderCities() {
+    const q = norm($('#q').value.trim());
+    const list = ALL.filter(c => !q || norm([c.ar, c.en, region(c.cc), EN_REG(c.cc, 'ar'), EN_REG(c.cc, 'en')].join(' ')).includes(q)).slice(0, 60);
+    $('#clist').innerHTML = list.map(c => `<button data-i="${ALL.indexOf(c)}"><b>${ar() ? c.ar : c.en}</b><small>${region(c.cc)}</small></button>`).join('') || '<p class="mute">—</p>';
+}
+function setLoc(loc, cc) { S.loc = loc; if (S.auto)
+    S.method = CC_METHOD[cc] || 'MWL'; save(); mon = null; $('#picker').classList.remove('open'); renderAll(); tick(); }
+function gps() {
+    const fail = e => alertBox(t(e && e.code === 1 ? 'denied' : 'nogps'));
+    if (!navigator.geolocation || !window.isSecureContext)
+        return fail();
+    alertBox(t('locating'));
+    navigator.geolocation.getCurrentPosition(p => {
+        const lat = p.coords.latitude, lon = p.coords.longitude, tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const near = ALL.reduce((a, c) => { const d = (c.lat - lat) ** 2 + ((c.lon - lon) * cos(lat)) ** 2; return d < a[0] ? [d, c] : a; }, [1e9])[1];
+        setLoc({ cc: near.cc, ar: 'موقعي قرب ' + near.ar, en: 'Near ' + near.en, lat, lon, tz }, near.cc);
+        alertBox(`✔ ${lat.toFixed(4)}, ${lon.toFixed(4)} (±${Math.round(p.coords.accuracy)} m)`);
+    }, fail, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+}
+function alertBox(m) { $('#toast').textContent = m; $('#toast').hidden = false; setTimeout(() => $('#toast').hidden = true, 4000); }
+function renderSettings() {
+    const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+    const row = (l, c) => `<label><span>${l}</span>${c}</label>`, chk = id => `<input type="checkbox" id="${id}" ${S[id] ? 'checked' : ''}>`;
+    $('#form').innerHTML = row('Language / اللغة', sel('lang', [['ar', 'العربية'], ['en', 'English']], S.lang)) +
+        row(t('font'), `<input type="range" id="font" min="85" max="135" step="5" value="${S.font}">`) +
+        row(t('method'), sel('method', Object.entries(METHODS).map(([k, m]) => [k, ar() ? m.n : m.e]), S.method)) + row(t('auto'), chk('auto')) +
+        row(t('asrm'), sel('asr', [[1, t('std')], [2, t('hanafi')]], S.asr)) + row(t('high'), sel('high', ['angle', 'seventh', 'middle'].map(k => [k, t(k)]), S.high)) +
+        row(t('h24'), chk('h24')) + row(t('hadj'), sel('hijri', [-2, -1, 0, 1, 2].map(v => [v, v]), S.hijri)) +
+        row(t('mosque'), `<input id="mosque" maxlength="60">`) + row(t('sound'), chk('sound')) + row(t('silence'), `<input type="number" id="silence_min" min="0" max="45" value="${S.silence}">`) +
+        `<h3>${t('iqm')}</h3><div class="grid">${PR.map(k => `<label><span>${t(k)}</span><input type="number" min="0" max="60" data-iq="${k}" value="${S.iq[k]}"></label>`).join('')}</div>` +
+        `<h3>${t('offm')}</h3><div class="grid">${COLS.map(k => `<label><span>${t(k)}</span><input type="number" min="-60" max="60" data-off="${k}" value="${S.off[k] || 0}"></label>`).join('')}</div><button id="reset">${t('reset')}</button>`;
+    $('#mosque').value = S.mosque;
+    renderThemes();
+}
+function onSetting(e) {
+    const el = e.target;
+    const num = v => Math.max(+el.min || -60, Math.min(+el.max || 60, +v || 0));
+    if (el.dataset.iq)
+        S.iq = Object.assign(Object.assign({}, S.iq), { [el.dataset.iq]: num(el.value) });
+    else if (el.dataset.off)
+        S.off = Object.assign(Object.assign({}, S.off), { [el.dataset.off]: num(el.value) });
+    else if (el.id === 'silence_min')
+        S.silence = num(el.value);
+    else if (el.type === 'checkbox') {
+        S[el.id] = el.checked;
+        if (el.id === 'sound' && el.checked) {
+            beep();
+            try {
+                Notification.requestPermission();
+            }
+            catch (_a) { }
+        }
+        if (el.id === 'auto' && el.checked)
+            S.method = CC_METHOD[S.loc.cc] || 'MWL';
+    }
+    else {
+        S[el.id] = ['asr', 'hijri', 'font'].includes(el.id) ? +el.value : el.value;
+        if (el.id === 'method')
+            S.auto = false;
+    }
+    save();
+    renderAll();
+    tick();
+}
+function renderAll() {
+    const h = document.documentElement;
+    h.lang = S.lang;
+    h.dir = ar() ? 'rtl' : 'ltr';
+    applyTheme();
+    h.style.fontSize = S.font + '%';
+    $$('[data-t18]').forEach(e => e.textContent = t(e.dataset.t18));
+    $('#q').placeholder = t('search');
+    $('#cname').textContent = cname() + '، ' + region(S.loc.cc);
+    $('#mname').textContent = $('#dmname').textContent = S.mosque;
+    renderHome();
+    weather();
+    renderMonth();
+    renderQibla();
+    renderDhikr();
+    renderSettings();
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (!b)
+    return; view = b.dataset.v; $$('section').forEach(s => s.hidden = s.id !== view); $$('nav button').forEach(x => x.classList.toggle('sel', x === b)); if (view === 'qibla')
+    compass(); scrollTo(0, 0); };
+$('#cbtn').onclick = () => { $('#picker').classList.add('open'); renderCities(); $('#q').focus(); };
+$('#pclose').onclick = () => $('#picker').classList.remove('open');
+$('#q').oninput = renderCities;
+$('#gps').onclick = gps;
+$('#clist').onclick = e => { const b = e.target.closest('button'); if (b) {
+    const c = ALL[b.dataset.i];
+    setLoc(c, c.cc);
+} };
+$('#manual').onclick = () => {
+    const la = parseFloat($('#mlat').value), lo = parseFloat($('#mlon').value), tz = $('#mtz').value.trim();
+    try {
+        new Intl.DateTimeFormat('en', { timeZone: tz });
+        if (!(Math.abs(la) <= 90 && Math.abs(lo) <= 180 && tz))
+            throw 0;
+    }
+    catch (_a) {
+        return alertBox('✖ ' + t('manual'));
+    }
+    setLoc({ cc: S.loc.cc, ar: `${la}, ${lo}`, en: `${la}, ${lo}`, lat: la, lon: lo, tz }, S.loc.cc);
+};
+$('#mtz').value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+$('#prev').onclick = () => { mon = shift([...mon, 1], -1).slice(0, 2); renderMonth(); };
+$('#nextm').onclick = () => { mon = shift([...mon, 28], 7).slice(0, 2); renderMonth(); };
+$('#csv').onclick = csv;
+$('#print').onclick = () => print();
+$('#compass').onclick = compass;
+$('#hgps').onclick = gps;
+$('#install').onclick = install;
+$('#decl').onchange = e => { S.decl = Math.max(-40, Math.min(40, +e.target.value || 0)); save(); heading = null; drawCompass(); };
+$('#themes').onclick = e => { const b = e.target.closest('[data-th]'); if (!b)
+    return; const k = b.dataset.th; S.theme = k; save(); applyTheme(); renderThemes(); $(`[data-th="${k}"]`).focus(); };
+$('#custom').oninput = e => { S.custom[e.target.id.slice(2)] = e.target.value; save(); applyTheme(); };
+$('#tabs').onclick = e => { if (e.target.dataset.t) {
+    tab = e.target.dataset.t;
+    renderDhikr();
+} };
+$('#dlist').onclick = e => { var _a; const b = e.target.closest('.dhikr'); if (!b)
+    return; const n = Math.max(0, b.dataset.n - 1); b.dataset.n = n; b.querySelector('b').textContent = n || '✓'; b.classList.toggle('done', !n); (_a = navigator.vibrate) === null || _a === void 0 ? void 0 : _a.call(navigator, 20); };
+$('#tasb').onclick = () => { var _a; S.tasbih++; save(); $('#tas').textContent = S.tasbih; (_a = navigator.vibrate) === null || _a === void 0 ? void 0 : _a.call(navigator, S.tasbih % 33 ? 15 : 120); };
+$('#tzero').onclick = () => { S.tasbih = 0; save(); $('#tas').textContent = 0; };
+$('#form').onchange = onSetting;
+$('#form').onclick = e => { if (e.target.id === 'reset') {
+    S = JSON.parse(JSON.stringify(Object.assign(Object.assign({}, DEF), { loc: S.loc })));
+    save();
+    renderAll();
+} };
+let wake;
+$('#dbtn').onclick = async () => { $('#display').classList.add('open'); try {
+    await $('#display').requestFullscreen();
+}
+catch (_a) { } try {
+    wake = await navigator.wakeLock.request('screen');
+}
+catch (_b) { } };
+$('#dexit').onclick = () => { $('#display').classList.remove('open'); if (document.fullscreenElement)
+    document.exitFullscreen(); wake === null || wake === void 0 ? void 0 : wake.release(); };
+/* ---------- compass ---------- */
+let heading = null, shown = 0, acc = null, cOn = false, aligned = false, gotAbs = false;
+const norm360 = a => ((a % 360) + 360) % 360, delta = (a, b) => norm360(a - b + 180) - 180;
+function headingFrom(e) {
+    if (typeof e.webkitCompassHeading === 'number') {
+        acc = e.webkitCompassAccuracy;
+        return e.webkitCompassHeading;
+    }
+    if (e.type === 'deviceorientationabsolute')
+        gotAbs = true;
+    else if (gotAbs || !e.absolute)
+        return null;
+    if (e.alpha == null)
+        return null;
+    // tilt-compensated heading of the top edge of the device
+    const a = e.alpha * R, b = (e.beta || 0) * R, g = (e.gamma || 0) * R;
+    let x = -Math.cos(a) * Math.sin(g) - Math.sin(a) * Math.sin(b) * Math.cos(g), y = -Math.sin(a) * Math.sin(g) + Math.cos(a) * Math.sin(b) * Math.cos(g);
+    return Math.abs(e.beta || 0) < 25 && Math.abs(e.gamma || 0) < 25 ? norm360(360 - e.alpha) : norm360(Math.atan2(x, y) / R);
+}
+function onOrient(e) {
+    let h = headingFrom(e);
+    if (h == null)
+        return;
+    h = norm360(h + ((screen.orientation && screen.orientation.angle) || window.orientation || 0) + (+S.decl || 0));
+    heading = heading == null ? h : norm360(heading + delta(h, heading) * .25);
+    drawCompass();
+}
+function drawCompass() {
+    const q = qibla(S.loc.lat, S.loc.lon);
+    if (heading != null) {
+        shown += delta(-heading, shown);
+        $('#dial').style.transform = `rotate(${shown}deg)`;
+    }
+    const diff = heading == null ? null : delta(q, heading), ok = diff != null && Math.abs(diff) <= 3;
+    $('#qibla').classList.toggle('aligned', ok);
+    if (ok && !aligned && navigator.vibrate)
+        navigator.vibrate([80, 40, 80]);
+    aligned = ok;
+    $('#turn').textContent = diff == null ? '' : ok ? t('ok') : `${diff > 0 ? t('right') : t('left')} ${Math.round(Math.abs(diff))}°`;
+    $('#head').textContent = heading == null ? '' : `${t('dev')}: ${Math.round(heading) % 360}°` + (acc != null && (acc < 0 || acc > 20) ? ' — ' + t('calib') : '');
+}
+async function compass() {
+    if (cOn) {
+        drawCompass();
+        return;
+    }
+    try {
+        if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) {
+            if (await DeviceOrientationEvent.requestPermission() !== 'granted')
+                throw 0;
+        }
+        addEventListener('deviceorientationabsolute', onOrient, true);
+        addEventListener('deviceorientation', onOrient, true);
+        cOn = true;
+        $('#cmsg').textContent = t('flat');
+    }
+    catch (_a) { }
+    setTimeout(() => { if (heading == null)
+        $('#cmsg').textContent = t('nocomp'); }, 2500);
+}
+function sunInfo() {
+    const s = sunAz(Date.now(), S.loc.lat, S.loc.lon), m = $('#sunm');
+    if (s.alt < 3) {
+        m.style.display = 'none';
+        $('#sunt').textContent = '';
+        return;
+    }
+    m.style.display = '';
+    m.setAttribute('transform', `rotate(${s.az} 100 100)`);
+    const d = delta(qibla(S.loc.lat, S.loc.lon), s.az);
+    $('#sunt').textContent = `${t('sunchk')} ${Math.round(Math.abs(d))}° ${d > 0 ? t('sunr') : t('sunl')}. ${t('sunw')}`;
+}
+/* ---------- weather (Open-Meteo) ---------- */
+const WI = [[0, '☀️', 'صحو', 'Clear'], [3, '⛅', 'غائم جزئياً', 'Cloudy'], [48, '🌫️', 'ضباب', 'Fog'], [57, '🌦️', 'رذاذ', 'Drizzle'], [67, '🌧️', 'مطر', 'Rain'], [77, '❄️', 'ثلج', 'Snow'], [82, '🌧️', 'زخات', 'Showers'], [86, '❄️', 'زخات ثلج', 'Snow showers'], [99, '⛈️', 'عواصف رعدية', 'Thunderstorm']];
+const wi = c => WI.find(w => c <= w[0]) || WI[0];
+let wx = store.get('miqat_wx'), wxBusy = '', wxTry = 0;
+async function weather() {
+    const key = S.loc.lat.toFixed(2) + ',' + S.loc.lon.toFixed(2);
+    drawWeather(key);
+    if ((wx && wx.key === key && Date.now() - wx.at < 18e5) || wxBusy === key + 1 || Date.now() - wxTry < 6e4 && wxBusy === key)
+        return;
+    wxBusy = key;
+    wxTry = Date.now();
+    try {
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${S.loc.lat}&longitude=${S.loc.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`);
+        if (!r.ok)
+            throw 0;
+        const d = await r.json();
+        wx = { key, at: Date.now(), d };
+        store.set('miqat_wx', wx);
+    }
+    catch (_a) { }
+    drawWeather(S.loc.lat.toFixed(2) + ',' + S.loc.lon.toFixed(2));
+}
+function drawWeather(key) {
+    const el = $('#wx');
+    if (!wx || wx.key !== key) {
+        el.innerHTML = `<small>${t('nowx')}</small>`;
+        return;
+    }
+    const c = wx.d.current, d = wx.d.daily, w = wi(c.weather_code), L = ar() ? 2 : 3;
+    el.innerHTML = `<div class="wnow"><span class="wico">${w[1]}</span><b dir="ltr">${Math.round(c.temperature_2m)}°C</b><div><div>${w[L]}</div><small>${t('feels')} ${Math.round(c.apparent_temperature)}° · ${t('hum')} ${c.relative_humidity_2m}% · ${t('wind')} ${Math.round(c.wind_speed_10m)} ${t('kmh')}</small></div></div>
+ <div class="wdays">${d.time.map((day, i) => `<div><small>${new Intl.DateTimeFormat(LOC(), { timeZone: 'UTC', weekday: 'short' }).format(Date.parse(day))}</small><span>${wi(d.weather_code[i])[1]}</span><b dir="ltr">${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</b><small>💧${d.precipitation_probability_max[i] == null ? 0 : d.precipitation_probability_max[i]}%</small></div>`).join('')}</div>
+ <small>Open-Meteo.com · ${fmt(wx.at)}</small>`;
+}
+/* ---------- themes ---------- */
+const THEMES = { night: ['ليلي', 'Night', '#0d1b2a', '#17283d', '#f1f5f9', '#9fb0c6', '#e0b355', '#0d1b2a'], day: ['نهاري', 'Day', '#f3f6fa', '#ffffff', '#17202e', '#5b6778', '#1565a8', '#ffffff'],
+    emerald: ['زمردي', 'Emerald', '#06251f', '#0d3a31', '#eefaf5', '#9cc7b8', '#d9b45f', '#06251f'], sand: ['رملي', 'Sand', '#f4ecdc', '#fffaf0', '#3b2f1e', '#7d6b50', '#8c5a1e', '#ffffff'], black: ['أسود OLED', 'OLED', '#000000', '#111111', '#eeeeee', '#999999', '#5fd0a5', '#000000'],
+    kaaba: ['الكسوة', 'Kiswah', '#0b0b0b', '#1a1712', '#f7efdc', '#b8a985', '#d4af37', '#0b0b0b'], sea: ['بحري', 'Sea', '#04222f', '#0a3547', '#e8f8ff', '#93bccd', '#4fd0e0', '#04222f'], rose: ['وردي', 'Rose', '#fff1f4', '#ffffff', '#43202b', '#8a5f6b', '#b03a5b', '#ffffff'],
+    violet: ['بنفسجي', 'Violet', '#17102b', '#261c44', '#f2eeff', '#b3a8d6', '#b99cff', '#17102b'], forest: ['غابة', 'Forest', '#101a10', '#1c2b1c', '#eff6ea', '#a7bda0', '#a8d46f', '#101a10'], madinah: ['المدينة', 'Madinah', '#eef5ef', '#ffffff', '#14301f', '#55705f', '#1f7a4d', '#ffffff'], sunset: ['غروب', 'Sunset', '#2a1220', '#3f1d2e', '#fff0e8', '#d5a9a6', '#ff9d5c', '#2a1220'] };
+const VARS = ['--bg', '--card', '--fg', '--mute', '--ac', '--on'];
+function applyTheme() {
+    let k = S.theme;
+    if (k === 'auto') {
+        const now = Date.now(), x = day(...ymd(now));
+        k = now > x.sunrise && now < x.maghrib ? 'day' : 'night';
+    }
+    const c = k === 'custom' ? [S.custom.bg, S.custom.card, lum(S.custom.card) > .5 ? '#15171c' : '#f5f5f5', lum(S.custom.card) > .5 ? '#555b66' : '#a9b0bc', S.custom.ac, lum(S.custom.ac) > .5 ? '#101010' : '#ffffff'] : (THEMES[k] || THEMES.night).slice(2);
+    VARS.forEach((v, i) => document.documentElement.style.setProperty(v, c[i]));
+    $('meta[name=theme-color]').content = c[0];
+}
+const lum = h => { const n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+function renderThemes() {
+    $('#themes').innerHTML = Object.keys(THEMES).map(k => { const c = THEMES[k]; return `<button data-th="${k}" class="sw${S.theme === k ? ' pick' : ''}" style="background:${c[2]};color:${c[4]}"><i style="background:${c[6]}"></i>${ar() ? c[0] : c[1]}</button>`; }).join('') +
+        `<button data-th="auto" class="sw${S.theme === 'auto' ? ' pick' : ''}">🌓 ${t('tauto')}</button><button data-th="custom" class="sw${S.theme === 'custom' ? ' pick' : ''}">🎨 ${t('tcustom')}</button>`;
+    $('#custom').hidden = S.theme !== 'custom';
+    ['bg', 'card', 'ac'].forEach(k => $('#c_' + k).value = S.custom[k]);
+}
+/* ---------- install, TV remote ---------- */
+let prompt_ = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; });
+addEventListener('appinstalled', () => alertBox(t('installed')));
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0)
+    navigator.serviceWorker.register('sw.js').catch(() => { });
+async function install() { if (prompt_) {
+    prompt_.prompt();
+    await prompt_.userChoice;
+    prompt_ = null;
+}
+else
+    $('#how').hidden = !$('#how').hidden; }
+const isTV = /TV|Tizen|Web0S|webOS|AFT|BRAVIA|CrKey|HbbTV/i.test(navigator.userAgent);
+if (isTV || /[?&]tv\b/.test(location.search))
+    document.documentElement.classList.add('tv');
+function focusables() { const top = $('.over.open') || document; return [...top.querySelectorAll('button,input,select')].filter(e => e.getClientRects().length); }
+function move(dir) {
+    const list = focusables(), cur = document.activeElement;
+    if (!list.includes(cur)) {
+        if (list[0])
+            list[0].focus();
+        return;
+    }
+    const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bs = 1e9;
+    list.forEach(e => {
+        if (e === cur)
+            return;
+        const b = e.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+        const main = dir === 'ArrowUp' ? -dy : dir === 'ArrowDown' ? dy : dir === 'ArrowLeft' ? -dx : dx, side = dir === 'ArrowUp' || dir === 'ArrowDown' ? Math.abs(dx) : Math.abs(dy);
+        const sc = dir === 'ArrowUp' || dir === 'ArrowDown' ? main * 3 + side : main + side * 3;
+        if (main > 4 && sc < bs) {
+            bs = sc;
+            best = e;
+        }
+    });
+    if (best) {
+        best.focus();
+        best.scrollIntoView({ block: 'center' });
+    }
+    else if (dir === 'ArrowUp')
+        scrollBy(0, -200);
+    else if (dir === 'ArrowDown')
+        scrollBy(0, 200);
+}
+addEventListener('keydown', e => {
+    const el = document.activeElement, typing = el && el.tagName === 'INPUT' && /text|search|number|^$/.test(el.getAttribute('type') || ''), range = el && el.type === 'range';
+    if (e.keyCode === 10009 || e.keyCode === 461 || e.key === 'Escape') {
+        if ($('.over.open')) {
+            e.preventDefault();
+            $('#display').classList.contains('open') ? $('#dexit').click() : $('#pclose').click();
+        }
+        return;
+    }
+    if (!/^Arrow/.test(e.key))
+        return;
+    if ((typing || range) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'))
+        return;
+    e.preventDefault();
+    move(e.key);
+});
+renderAll();
+tick();
+if (document.documentElement.classList.contains('tv'))
+    $('nav button').focus();
+setInterval(tick, 1000);
+
+</script>
+</body></html>
